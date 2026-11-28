@@ -48,7 +48,7 @@ public class FrameLogin extends javax.swing.JFrame {
         lblUsername = new javax.swing.JLabel();
         leftContainer = new javax.swing.JPanel();
         lblLogo = new javax.swing.JLabel();
-        lblToko = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -62,7 +62,6 @@ public class FrameLogin extends javax.swing.JFrame {
         );
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(1280, 720));
 
         mainPanel.setBackground(new java.awt.Color(252, 249, 255));
         mainPanel.setLayout(new java.awt.GridBagLayout());
@@ -229,17 +228,14 @@ public class FrameLogin extends javax.swing.JFrame {
         leftContainer.setPreferredSize(new java.awt.Dimension(580, 179));
 
         lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/logo_lancar_jaya_transparan_169x169.png"))); // NOI18N
-        lblLogo.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        lblLogo.setLocation(new java.awt.Point(0, 0));
+        lblLogo.setSize(new java.awt.Dimension(0, 0));
         leftContainer.add(lblLogo);
 
-        lblToko.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 40)); // NOI18N
-        lblToko.setForeground(new java.awt.Color(0, 102, 102));
-        lblToko.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblToko.setText("LANCAR JAYA");
-        lblToko.setMaximumSize(new java.awt.Dimension(261, 48));
-        lblToko.setMinimumSize(new java.awt.Dimension(261, 48));
-        lblToko.setPreferredSize(new java.awt.Dimension(261, 48));
-        leftContainer.add(lblToko);
+        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 40)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(0, 102, 102));
+        jLabel1.setText("LANCAR JAYA");
+        leftContainer.add(jLabel1);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -293,13 +289,13 @@ public class FrameLogin extends javax.swing.JFrame {
     private javax.swing.JToggleButton btnMata;
     private javax.swing.JComboBox<String> cRole;
     private javax.swing.JPanel containerLogin;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanell;
     private javax.swing.JPanel jPanelll;
     private javax.swing.JLabel lblLogo;
     private javax.swing.JLabel lblMasukSebagai;
     private javax.swing.JLabel lblPassword;
-    private javax.swing.JLabel lblToko;
     private javax.swing.JLabel lblUsername;
     private javax.swing.JPanel leftContainer;
     private javax.swing.JPanel mainPanel;
