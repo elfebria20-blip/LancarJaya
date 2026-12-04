@@ -227,7 +227,7 @@ public class FrameLogin extends javax.swing.JFrame {
         leftContainer.setMinimumSize(new java.awt.Dimension(580, 179));
         leftContainer.setPreferredSize(new java.awt.Dimension(580, 179));
 
-        lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/logo_lancar_jaya_transparan_169x169.png"))); // NOI18N
+        lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/logo/logo_lancar_jaya_transparan_169x169.png"))); // NOI18N
         leftContainer.add(lblLogo);
 
         jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 40)); // NOI18N
