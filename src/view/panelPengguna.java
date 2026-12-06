@@ -196,12 +196,15 @@ public class panelPengguna extends javax.swing.JPanel {
         jLabel6.setText("Kata Sandi");
 
         jPanel16.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel16.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         jPanel16.setMinimumSize(new java.awt.Dimension(76, 50));
         jPanel16.setPreferredSize(new java.awt.Dimension(76, 50));
 
         tPasswordPengguna.setText("jPasswordField1");
+        tPasswordPengguna.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0));
 
-        btnMata.setText("jToggleButton1");
+        btnMata.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-eye-20.png"))); // NOI18N
+        btnMata.setBorder(null);
 
         javax.swing.GroupLayout jPanel16Layout = new javax.swing.GroupLayout(jPanel16);
         jPanel16.setLayout(jPanel16Layout);
@@ -211,12 +214,12 @@ public class panelPengguna extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(tPasswordPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 373, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMata, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(9, Short.MAX_VALUE))
+                .addComponent(btnMata, javax.swing.GroupLayout.DEFAULT_SIZE, 57, Short.MAX_VALUE)
+                .addContainerGap())
         );
         jPanel16Layout.setVerticalGroup(
             jPanel16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tPasswordPengguna, javax.swing.GroupLayout.DEFAULT_SIZE, 50, Short.MAX_VALUE)
+            .addComponent(tPasswordPengguna, javax.swing.GroupLayout.DEFAULT_SIZE, 48, Short.MAX_VALUE)
             .addComponent(btnMata, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
@@ -240,7 +243,7 @@ public class panelPengguna extends javax.swing.JPanel {
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
-        cPeranPengguna.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cPeranPengguna.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pemilik Toko", "Kasir" }));
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -260,9 +263,13 @@ public class panelPengguna extends javax.swing.JPanel {
 
         jLabel3.setText("Status Akun");
 
+        btnPenggunaAktif.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-active-state-20.png"))); // NOI18N
         btnPenggunaAktif.setText("Aktif");
+        btnPenggunaAktif.setBorder(null);
 
+        btnPenggunaNonaktif.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-active-state-20.png"))); // NOI18N
         btnPenggunaNonaktif.setText("Nonaktif");
+        btnPenggunaNonaktif.setBorder(null);
         btnPenggunaNonaktif.addActionListener(this::btnPenggunaNonaktifActionPerformed);
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
@@ -294,6 +301,7 @@ public class panelPengguna extends javax.swing.JPanel {
 
         btnSimpanPengguna.setBackground(new java.awt.Color(0, 102, 102));
         btnSimpanPengguna.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpanPengguna.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-save-20.png"))); // NOI18N
         btnSimpanPengguna.setText("Simpan");
         btnSimpanPengguna.addActionListener(this::btnSimpanPenggunaActionPerformed);
 
@@ -305,18 +313,18 @@ public class panelPengguna extends javax.swing.JPanel {
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(btnSimpanPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(26, 26, 26)
+                .addComponent(btnSimpanPengguna)
+                .addGap(18, 18, 18)
                 .addComponent(btnBatalPengguna)
-                .addContainerGap(127, Short.MAX_VALUE))
+                .addContainerGap(129, Short.MAX_VALUE))
         );
         jPanel18Layout.setVerticalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
                 .addContainerGap(15, Short.MAX_VALUE)
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnBatalPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSimpanPengguna, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSimpanPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBatalPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
@@ -360,7 +368,7 @@ public class panelPengguna extends javax.swing.JPanel {
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addContainerGap(20, Short.MAX_VALUE))
         );
 
         keranjangIsi.add(jPanel6, java.awt.BorderLayout.CENTER);
