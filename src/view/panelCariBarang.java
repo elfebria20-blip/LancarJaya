@@ -33,13 +33,6 @@ public class panelCariBarang extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         tCariBarang = new javax.swing.JTextField();
         panelIsiBarang = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-        filterSemua = new javax.swing.JToggleButton();
-        filterBeras = new javax.swing.JToggleButton();
-        filterMinyak = new javax.swing.JToggleButton();
-        filterGula = new javax.swing.JToggleButton();
-        filterTelur = new javax.swing.JToggleButton();
-        filterTepung = new javax.swing.JToggleButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblBarang = new javax.swing.JTable();
@@ -80,7 +73,7 @@ public class panelCariBarang extends javax.swing.JPanel {
         tCariBarang.setHorizontalAlignment(javax.swing.JTextField.LEFT);
         tCariBarang.setText("beras");
         tCariBarang.setToolTipText("");
-        tCariBarang.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)));
+        tCariBarang.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)), javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0)));
         tCariBarang.setMinimumSize(new java.awt.Dimension(480, 36));
         tCariBarang.setOpaque(true);
         tCariBarang.setPreferredSize(new java.awt.Dimension(480, 36));
@@ -118,58 +111,6 @@ public class panelCariBarang extends javax.swing.JPanel {
         panelIsiBarang.setPreferredSize(new java.awt.Dimension(37, 40));
         panelIsiBarang.setLayout(new java.awt.BorderLayout());
 
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setPreferredSize(new java.awt.Dimension(681, 48));
-
-        filterSemua.setText("Semua");
-
-        filterBeras.setText("Beras");
-
-        filterMinyak.setText("Minyak");
-
-        filterGula.setText("Gula");
-        filterGula.addActionListener(this::filterGulaActionPerformed);
-
-        filterTelur.setText("Telur");
-        filterTelur.addActionListener(this::filterTelurActionPerformed);
-
-        filterTepung.setText("Tepung");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(filterSemua)
-                .addGap(18, 18, 18)
-                .addComponent(filterBeras)
-                .addGap(18, 18, 18)
-                .addComponent(filterMinyak)
-                .addGap(18, 18, 18)
-                .addComponent(filterGula)
-                .addGap(18, 18, 18)
-                .addComponent(filterTelur)
-                .addGap(18, 18, 18)
-                .addComponent(filterTepung)
-                .addContainerGap(572, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(filterSemua)
-                    .addComponent(filterBeras)
-                    .addComponent(filterMinyak)
-                    .addComponent(filterGula)
-                    .addComponent(filterTelur)
-                    .addComponent(filterTepung))
-                .addContainerGap(19, Short.MAX_VALUE))
-        );
-
-        panelIsiBarang.add(jPanel1, java.awt.BorderLayout.PAGE_START);
-
         jPanel2.setLayout(new java.awt.BorderLayout());
 
         tblBarang.setModel(new javax.swing.table.DefaultTableModel(
@@ -180,7 +121,7 @@ public class panelCariBarang extends javax.swing.JPanel {
                 {null, null, null, null, null, null}
             },
             new String [] {
-                "Kode", "Nama Barang", "Kategori", "Harga Jual", "Stok", "Status"
+                "Kode", "Nama Barang", "Kategori", "Harga ", "Stok", "Status"
             }
         ));
         jScrollPane1.setViewportView(tblBarang);
@@ -209,26 +150,11 @@ public class panelCariBarang extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_tCariBarangActionPerformed
 
-    private void filterTelurActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filterTelurActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_filterTelurActionPerformed
-
-    private void filterGulaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filterGulaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_filterGulaActionPerformed
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel containerDaftarBarang;
-    private javax.swing.JToggleButton filterBeras;
-    private javax.swing.JToggleButton filterGula;
-    private javax.swing.JToggleButton filterMinyak;
-    private javax.swing.JToggleButton filterSemua;
-    private javax.swing.JToggleButton filterTelur;
-    private javax.swing.JToggleButton filterTepung;
     private javax.swing.JPanel headerPanel;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblJudulDaftar;
