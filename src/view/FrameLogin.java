@@ -4,12 +4,15 @@
  */
 package view;
 
+import java.awt.Image;
+import javax.swing.ImageIcon;
+
 /**
  *
  * @author macproi52019
  */
 public class FrameLogin extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameLogin.class.getName());
 
     /**
@@ -17,6 +20,8 @@ public class FrameLogin extends javax.swing.JFrame {
      */
     public FrameLogin() {
         initComponents();
+        setSize(1308, 750);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -46,6 +51,7 @@ public class FrameLogin extends javax.swing.JFrame {
         usrContainer = new javax.swing.JPanel();
         tUsername = new javax.swing.JTextField();
         lblUsername = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
         leftContainer = new javax.swing.JPanel();
         lblLogo = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
@@ -74,7 +80,7 @@ public class FrameLogin extends javax.swing.JFrame {
         containerLogin.setBackground(new java.awt.Color(255, 255, 255));
         containerLogin.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)));
         containerLogin.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        containerLogin.setPreferredSize(new java.awt.Dimension(440, 370));
+        containerLogin.setPreferredSize(new java.awt.Dimension(440, 410));
 
         jPanell.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -130,8 +136,15 @@ public class FrameLogin extends javax.swing.JFrame {
         lblPassword.setText("Password");
 
         passContainer.setBackground(new java.awt.Color(255, 255, 255));
+        passContainer.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
+
+        tPassword.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 8));
 
         btnMata.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-eye-20.png"))); // NOI18N
+        btnMata.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        btnMata.setBorderPainted(false);
+        btnMata.setContentAreaFilled(false);
+        btnMata.setFocusPainted(false);
         btnMata.addActionListener(this::btnMataActionPerformed);
 
         javax.swing.GroupLayout passContainerLayout = new javax.swing.GroupLayout(passContainer);
@@ -140,7 +153,7 @@ public class FrameLogin extends javax.swing.JFrame {
             passContainerLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(passContainerLayout.createSequentialGroup()
                 .addComponent(tPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 331, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(btnMata, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -181,6 +194,9 @@ public class FrameLogin extends javax.swing.JFrame {
         lblUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
         lblUsername.setText("Username");
 
+        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 28)); // NOI18N
+        jLabel2.setText("MASUK APLIKASI");
+
         javax.swing.GroupLayout containerLoginLayout = new javax.swing.GroupLayout(containerLogin);
         containerLogin.setLayout(containerLoginLayout);
         containerLoginLayout.setHorizontalGroup(
@@ -192,13 +208,16 @@ public class FrameLogin extends javax.swing.JFrame {
                     .addComponent(btnLogin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(usrContainer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(lblUsername, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanelll, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jPanelll, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         containerLoginLayout.setVerticalGroup(
             containerLoginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(containerLoginLayout.createSequentialGroup()
-                .addGap(18, 18, 18)
+                .addContainerGap()
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(1, 1, 1)
                 .addComponent(lblUsername)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(usrContainer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -208,45 +227,62 @@ public class FrameLogin extends javax.swing.JFrame {
                 .addComponent(jPanell, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(32, Short.MAX_VALUE))
         );
 
-        rightContainer.add(containerLogin, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        rightContainer.add(containerLogin, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.ipadx = -298;
-        gridBagConstraints.ipady = 61;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(110, 70, 130, 200);
+        gridBagConstraints.weightx = 0.6;
+        gridBagConstraints.weighty = 1.0;
         mainPanel.add(rightContainer, gridBagConstraints);
 
-        leftContainer.setBackground(new java.awt.Color(252, 249, 255));
+        leftContainer.setBackground(new java.awt.Color(0, 102, 102));
         leftContainer.setMinimumSize(new java.awt.Dimension(580, 179));
         leftContainer.setPreferredSize(new java.awt.Dimension(580, 179));
+        leftContainer.setLayout(new java.awt.GridBagLayout());
 
-        lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/logo/logo_lancar_jaya_transparan_169x169.png"))); // NOI18N
-        leftContainer.add(lblLogo);
+        lblLogo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/logo/logo_lancar_jaya_figma_260x250.png"))); // NOI18N
+        lblLogo.setPreferredSize(new java.awt.Dimension(260, 250));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 0);
+        leftContainer.add(lblLogo, gridBagConstraints);
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 40)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 102, 102));
+        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 26)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("LANCAR JAYA");
-        leftContainer.add(jLabel1);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(10, 0, 0, 0);
+        leftContainer.add(jLabel1, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.ipadx = -254;
-        gridBagConstraints.ipady = 81;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(220, 190, 100, 0);
+        gridBagConstraints.weightx = 0.4;
+        gridBagConstraints.weighty = 1.0;
         mainPanel.add(leftContainer, gridBagConstraints);
 
         getContentPane().add(mainPanel, java.awt.BorderLayout.CENTER);
 
-        pack();
+        setSize(new java.awt.Dimension(1308, 750));
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
@@ -288,6 +324,7 @@ public class FrameLogin extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cRole;
     private javax.swing.JPanel containerLogin;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanell;
     private javax.swing.JPanel jPanelll;
