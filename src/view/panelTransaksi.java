@@ -31,7 +31,7 @@ public class panelTransaksi extends javax.swing.JPanel {
         lblJudulDaftar = new javax.swing.JLabel();
         panelPencarian = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        tCari = new javax.swing.JTextField();
+        jTextField1 = new javax.swing.JTextField();
         panelIsiBarang = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -85,14 +85,13 @@ public class panelTransaksi extends javax.swing.JPanel {
 
         jLabel1.setText("Cari barang");
 
-        tCari.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        tCari.setText("Cari nama atau kode barang...");
-        tCari.setToolTipText("");
-        tCari.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)), javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0)));
-        tCari.setMinimumSize(new java.awt.Dimension(480, 36));
-        tCari.setOpaque(true);
-        tCari.setPreferredSize(new java.awt.Dimension(480, 36));
-        tCari.addActionListener(this::tCariActionPerformed);
+        jTextField1.setHorizontalAlignment(javax.swing.JTextField.LEFT);
+        jTextField1.setToolTipText("");
+        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)));
+        jTextField1.setMinimumSize(new java.awt.Dimension(480, 36));
+        jTextField1.setOpaque(true);
+        jTextField1.setPreferredSize(new java.awt.Dimension(480, 36));
+        jTextField1.addActionListener(this::jTextField1ActionPerformed);
 
         javax.swing.GroupLayout panelPencarianLayout = new javax.swing.GroupLayout(panelPencarian);
         panelPencarian.setLayout(panelPencarianLayout);
@@ -101,7 +100,7 @@ public class panelTransaksi extends javax.swing.JPanel {
             .addGroup(panelPencarianLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(panelPencarianLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 539, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 539, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
@@ -111,7 +110,7 @@ public class panelTransaksi extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
@@ -153,6 +152,7 @@ public class panelTransaksi extends javax.swing.JPanel {
         keranjangIsi.setLayout(new java.awt.BorderLayout());
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)));
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
         jLabel2.setText("Keranjang");
@@ -185,7 +185,7 @@ public class panelTransaksi extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 166, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 164, Short.MAX_VALUE)
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(17, 17, 17))
         );
@@ -266,7 +266,7 @@ public class panelTransaksi extends javax.swing.JPanel {
         );
         jPanel8Layout.setVerticalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 337, Short.MAX_VALUE)
+            .addGap(0, 335, Short.MAX_VALUE)
         );
 
         jScrollPane2.setViewportView(jPanel8);
@@ -305,9 +305,9 @@ public class panelTransaksi extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
+    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_tCariActionPerformed
+    }//GEN-LAST:event_jTextField1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -328,13 +328,13 @@ public class panelTransaksi extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JTextField jTextField1;
     private javax.swing.JPanel keranjangIsi;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JLabel lblNoTransaksi;
     private javax.swing.JLabel lblTotal;
     private javax.swing.JPanel panelIsiBarang;
     private javax.swing.JPanel panelPencarian;
-    private javax.swing.JTextField tCari;
     private javax.swing.JTable tblBarang;
     // End of variables declaration//GEN-END:variables
 }
