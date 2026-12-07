@@ -4,19 +4,87 @@
  */
 package view;
 
+import java.util.List;
+import java.util.UUID;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
+import java.util.regex.Pattern;
+import model.modelKategori;
+import model.modelPengguna;
+
 /**
  *
  * @author macproi52019
  */
 public class panelKategori extends javax.swing.JPanel {
 
+    private String kodeKategoriDipilih = null;
+
     /**
      * Creates new form PanelTransaksi
      */
     public panelKategori() {
         initComponents();
+        tKodeKategori.setEditable(false);
+        loadTable();
+        resetForm();
+    }
+    
+    void loadTable() {
+    DefaultTableModel tabel = new DefaultTableModel();
+
+    tabel.addColumn("Kode Kategori");
+    tabel.addColumn("Nama Kategori");
+
+    modelKategori kategori = new modelKategori();
+    List<modelKategori> daftar = kategori.tampilSemua();
+
+    for (modelKategori data : daftar) {
+        Object[] baris = {
+            data.getKode_kategori(),
+            data.getNama_kategori()
+        };
+
+        tabel.addRow(baris);
     }
 
+    tblKategori.setModel(tabel);
+}
+
+    private String generateKodeKategori() {
+    modelKategori kategori = new modelKategori();
+    List<modelKategori> daftar = kategori.tampilSemua();
+
+    int nomorTerbesar = 0;
+
+    for (modelKategori data : daftar) {
+        String kode = data.getKode_kategori();
+
+        try {
+            int nomor = Integer.parseInt(kode.substring(3));
+            if (nomor > nomorTerbesar) {
+                nomorTerbesar = nomor;
+            }
+        } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+            // Lewati kode yang formatnya tidak sesuai
+        }
+    }
+
+    return String.format("KTG%02d", nomorTerbesar + 1);
+}
+    void resetForm() {
+    tKodeKategori.setText(generateKodeKategori());
+    tNamaKategori.setText("");
+
+    kodeKategoriDipilih = null;
+
+    lblTambahKategori.setText("Tambah Kategori");
+    btnSimpanKategori.setText("Simpan Kategori");
+
+    tNamaKategori.requestFocus();
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -31,12 +99,13 @@ public class panelKategori extends javax.swing.JPanel {
         lblJudulDaftar = new javax.swing.JLabel();
         panelIsiBarang = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
+        tKategori = new javax.swing.JScrollPane();
         tblKategori = new javax.swing.JTable();
         containerTambah = new javax.swing.JPanel();
         keranjangIsi = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         lblTambahKategori = new javax.swing.JLabel();
+        tID = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
@@ -95,9 +164,14 @@ public class panelKategori extends javax.swing.JPanel {
                 "Kode", "Nama Kategori"
             }
         ));
-        jScrollPane1.setViewportView(tblKategori);
+        tblKategori.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblKategoriMouseClicked(evt);
+            }
+        });
+        tKategori.setViewportView(tblKategori);
 
-        jPanel2.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        jPanel2.add(tKategori, java.awt.BorderLayout.CENTER);
 
         panelIsiBarang.add(jPanel2, java.awt.BorderLayout.CENTER);
 
@@ -118,6 +192,9 @@ public class panelKategori extends javax.swing.JPanel {
         lblTambahKategori.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         lblTambahKategori.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
 
+        tID.setForeground(new java.awt.Color(242, 242, 242));
+        tID.setText("jLabel3");
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -125,13 +202,17 @@ public class panelKategori extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(lblTambahKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(308, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 251, Short.MAX_VALUE)
+                .addComponent(tID)
+                .addGap(15, 15, 15))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(lblTambahKategori)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(tID)
+                    .addComponent(lblTambahKategori))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
@@ -193,6 +274,7 @@ public class panelKategori extends javax.swing.JPanel {
 
         btnBatalKategori.setText("Batal");
         btnBatalKategori.setPreferredSize(new java.awt.Dimension(74, 23));
+        btnBatalKategori.addActionListener(this::btnBatalKategoriActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -269,7 +351,92 @@ public class panelKategori extends javax.swing.JPanel {
 
     private void btnSimpanKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanKategoriActionPerformed
         // TODO add your handling code here:
+
+        if (tNamaKategori.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Nama kategori harus diisi!");
+            tNamaKategori.requestFocus();
+            return;
+        }
+
+        modelKategori kategori = new modelKategori(
+        kodeKategoriDipilih == null
+                ? tKodeKategori.getText()
+                : kodeKategoriDipilih,
+        tNamaKategori.getText().trim()
+);
+
+        boolean berhasil;
+
+        if (kodeKategoriDipilih == null) {
+            berhasil = kategori.tambah();
+
+            if (berhasil) {
+                JOptionPane.showMessageDialog(null, "Kategori Berhasil Ditambahkan");
+            } else {
+                JOptionPane.showMessageDialog(null, "Kategori Gagal Ditambahkan");
+            }
+
+        } else {
+            int pilihan = JOptionPane.showConfirmDialog(
+                    this,
+                    "Yakin ingin menyimpan perubahan kategori?",
+                    "Konfirmasi",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (pilihan != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            berhasil = kategori.ubah();
+
+            if (berhasil) {
+                JOptionPane.showMessageDialog(null, "Kategori Berhasil Diubah");
+            } else {
+                JOptionPane.showMessageDialog(null, "Kategori Gagal Diubah");
+            }
+        }
+
+        if (berhasil) {
+            loadTable();
+            resetForm();
+        }
+
+
     }//GEN-LAST:event_btnSimpanKategoriActionPerformed
+
+    private void btnBatalKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalKategoriActionPerformed
+        // TODO add your handling code here:
+
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin Dibatalkan?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (pilihan == JOptionPane.YES_OPTION) {
+            resetForm();
+        }
+    }//GEN-LAST:event_btnBatalKategoriActionPerformed
+
+    private void tblKategoriMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblKategoriMouseClicked
+        // TODO add your handling code here:                                       
+
+    int baris = tblKategori.getSelectedRow();
+
+    if (baris != -1) {
+        kodeKategoriDipilih = tblKategori.getValueAt(baris, 0).toString();
+
+        tKodeKategori.setText(kodeKategoriDipilih);
+        tNamaKategori.setText(tblKategori.getValueAt(baris, 1).toString());
+
+        lblTambahKategori.setText("Ubah Kategori");
+        btnSimpanKategori.setText("Simpan Perubahan");
+    }
+
+
+    }//GEN-LAST:event_tblKategoriMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -286,11 +453,12 @@ public class panelKategori extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
-    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPanel keranjangIsi;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JLabel lblTambahKategori;
     private javax.swing.JPanel panelIsiBarang;
+    private javax.swing.JLabel tID;
+    private javax.swing.JScrollPane tKategori;
     private javax.swing.JTextField tKodeKategori;
     private javax.swing.JTextField tNamaKategori;
     private javax.swing.JTable tblKategori;

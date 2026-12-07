@@ -4,12 +4,19 @@
  */
 package view;
 
+import java.awt.BorderLayout;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+
 /**
  *
  * @author macproi52019
  */
 public class FrameMain extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameMain.class.getName());
 
     /**
@@ -17,6 +24,27 @@ public class FrameMain extends javax.swing.JFrame {
      */
     public FrameMain() {
         initComponents();
+        tampilkanTanggalJam();
+        tampilkanPanel(new panelKategori());
+    }
+
+    private void tampilkanPanel(JPanel panel) {
+        contentPanel.removeAll();
+        contentPanel.setLayout(new BorderLayout());
+        contentPanel.add(panel, BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void tampilkanTanggalJam() {
+        Timer timer = new Timer(1000, e -> {
+            SimpleDateFormat format
+                    = new SimpleDateFormat("EEEE, dd MMMM yyyy | HH.mm.ss");
+
+            lblTanggalJam.setText(format.format(new Date()));
+        });
+
+        timer.start();
     }
 
     /**
@@ -53,24 +81,19 @@ public class FrameMain extends javax.swing.JFrame {
 
         headerPanel.setBackground(new java.awt.Color(255, 255, 255));
         headerPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(204, 204, 204)));
-        headerPanel.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         headerPanel.setMinimumSize(new java.awt.Dimension(1280, 81));
         headerPanel.setPreferredSize(new java.awt.Dimension(1280, 80));
         headerPanel.setLayout(new java.awt.BorderLayout());
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 0, 1, new java.awt.Color(204, 204, 204)));
-        jPanel1.setLocation(new java.awt.Point(0, 0));
         jPanel1.setMinimumSize(new java.awt.Dimension(205, 80));
         jPanel1.setPreferredSize(new java.awt.Dimension(205, 80));
-        jPanel1.setSize(new java.awt.Dimension(0, 0));
 
         containerTxtHeader.setBackground(new java.awt.Color(255, 255, 255));
-        containerTxtHeader.setLocation(new java.awt.Point(0, 0));
         containerTxtHeader.setMaximumSize(new java.awt.Dimension(2147483647, 2147483647));
         containerTxtHeader.setMinimumSize(new java.awt.Dimension(134, 45));
         containerTxtHeader.setPreferredSize(new java.awt.Dimension(134, 45));
-        containerTxtHeader.setSize(new java.awt.Dimension(0, 0));
         containerTxtHeader.setLayout(new java.awt.BorderLayout());
 
         lblToko.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
@@ -108,27 +131,21 @@ public class FrameMain extends javax.swing.JFrame {
         headerPanel.add(jPanel1, java.awt.BorderLayout.LINE_START);
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setLocation(new java.awt.Point(0, 0));
         jPanel2.setMinimumSize(new java.awt.Dimension(1075, 79));
-        jPanel2.setSize(new java.awt.Dimension(0, 0));
 
         lblTanggalJam.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         lblTanggalJam.setForeground(new java.awt.Color(72, 86, 106));
         lblTanggalJam.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lblTanggalJam.setText("Kamis, 22 Oktober 2026 | 10.15");
-        lblTanggalJam.setLocation(new java.awt.Point(0, 0));
         lblTanggalJam.setMaximumSize(new java.awt.Dimension(210, 21));
         lblTanggalJam.setMinimumSize(new java.awt.Dimension(210, 21));
         lblTanggalJam.setPreferredSize(new java.awt.Dimension(1001, 24));
-        lblTanggalJam.setSize(new java.awt.Dimension(0, 0));
 
         lblMasukSebagai.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         lblMasukSebagai.setText("Masuk sebagai : Pemilik");
-        lblMasukSebagai.setLocation(new java.awt.Point(0, 0));
         lblMasukSebagai.setMaximumSize(new java.awt.Dimension(188, 20));
         lblMasukSebagai.setMinimumSize(new java.awt.Dimension(188, 20));
         lblMasukSebagai.setPreferredSize(new java.awt.Dimension(188, 20));
-        lblMasukSebagai.setSize(new java.awt.Dimension(0, 0));
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -165,7 +182,6 @@ public class FrameMain extends javax.swing.JFrame {
         jPanel3.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(204, 204, 204)));
         jPanel3.setMinimumSize(new java.awt.Dimension(190, 57));
         jPanel3.setPreferredSize(new java.awt.Dimension(190, 57));
-        jPanel3.setSize(new java.awt.Dimension(0, 0));
         jPanel3.setLayout(new java.awt.BorderLayout());
 
         btnLogout.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
@@ -175,19 +191,16 @@ public class FrameMain extends javax.swing.JFrame {
         btnLogout.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 23, 1, 1));
         btnLogout.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnLogout.setIconTextGap(14);
-        btnLogout.setLocation(new java.awt.Point(0, 0));
         btnLogout.setMaximumSize(new java.awt.Dimension(111, 22));
         btnLogout.setMinimumSize(new java.awt.Dimension(111, 22));
         btnLogout.setPreferredSize(new java.awt.Dimension(111, 22));
-        btnLogout.setSize(new java.awt.Dimension(0, 0));
+        btnLogout.addActionListener(this::btnLogoutActionPerformed);
         jPanel3.add(btnLogout, java.awt.BorderLayout.CENTER);
 
         sidebarPanel.add(jPanel3, java.awt.BorderLayout.PAGE_END);
 
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel4.setLocation(new java.awt.Point(0, 0));
         jPanel4.setRequestFocusEnabled(false);
-        jPanel4.setSize(new java.awt.Dimension(0, 0));
 
         btnTransaksi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnTransaksi.setForeground(new java.awt.Color(100, 116, 139));
@@ -197,12 +210,11 @@ public class FrameMain extends javax.swing.JFrame {
         btnTransaksi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnTransaksi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnTransaksi.setIconTextGap(14);
-        btnTransaksi.setLocation(new java.awt.Point(0, 0));
         btnTransaksi.setMargin(new java.awt.Insets(2, 90, 3, 14));
         btnTransaksi.setMaximumSize(new java.awt.Dimension(190, 57));
         btnTransaksi.setMinimumSize(new java.awt.Dimension(190, 57));
         btnTransaksi.setPreferredSize(new java.awt.Dimension(190, 57));
-        btnTransaksi.setSize(new java.awt.Dimension(0, 0));
+        btnTransaksi.addActionListener(this::btnTransaksiActionPerformed);
 
         btnCariBarang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnCariBarang.setForeground(new java.awt.Color(100, 116, 139));
@@ -216,6 +228,7 @@ public class FrameMain extends javax.swing.JFrame {
         btnCariBarang.setMaximumSize(new java.awt.Dimension(190, 57));
         btnCariBarang.setMinimumSize(new java.awt.Dimension(190, 57));
         btnCariBarang.setPreferredSize(new java.awt.Dimension(190, 57));
+        btnCariBarang.addActionListener(this::btnCariBarangActionPerformed);
 
         btnDataBarang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnDataBarang.setForeground(new java.awt.Color(100, 116, 139));
@@ -229,6 +242,7 @@ public class FrameMain extends javax.swing.JFrame {
         btnDataBarang.setMaximumSize(new java.awt.Dimension(190, 57));
         btnDataBarang.setMinimumSize(new java.awt.Dimension(190, 57));
         btnDataBarang.setPreferredSize(new java.awt.Dimension(190, 57));
+        btnDataBarang.addActionListener(this::btnDataBarangActionPerformed);
 
         btnKategori.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnKategori.setForeground(new java.awt.Color(100, 116, 139));
@@ -242,6 +256,7 @@ public class FrameMain extends javax.swing.JFrame {
         btnKategori.setMaximumSize(new java.awt.Dimension(190, 57));
         btnKategori.setMinimumSize(new java.awt.Dimension(190, 57));
         btnKategori.setPreferredSize(new java.awt.Dimension(190, 57));
+        btnKategori.addActionListener(this::btnKategoriActionPerformed);
 
         btnBarangMasuk.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnBarangMasuk.setForeground(new java.awt.Color(100, 116, 139));
@@ -255,6 +270,7 @@ public class FrameMain extends javax.swing.JFrame {
         btnBarangMasuk.setMaximumSize(new java.awt.Dimension(190, 57));
         btnBarangMasuk.setMinimumSize(new java.awt.Dimension(190, 57));
         btnBarangMasuk.setPreferredSize(new java.awt.Dimension(190, 57));
+        btnBarangMasuk.addActionListener(this::btnBarangMasukActionPerformed);
 
         btnPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnPengguna.setForeground(new java.awt.Color(100, 116, 139));
@@ -268,6 +284,7 @@ public class FrameMain extends javax.swing.JFrame {
         btnPengguna.setMaximumSize(new java.awt.Dimension(190, 57));
         btnPengguna.setMinimumSize(new java.awt.Dimension(190, 57));
         btnPengguna.setPreferredSize(new java.awt.Dimension(190, 57));
+        btnPengguna.addActionListener(this::btnPenggunaActionPerformed);
 
         btnLaporan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnLaporan.setForeground(new java.awt.Color(100, 116, 139));
@@ -281,6 +298,7 @@ public class FrameMain extends javax.swing.JFrame {
         btnLaporan.setMaximumSize(new java.awt.Dimension(190, 57));
         btnLaporan.setMinimumSize(new java.awt.Dimension(190, 57));
         btnLaporan.setPreferredSize(new java.awt.Dimension(190, 57));
+        btnLaporan.addActionListener(this::btnLaporanActionPerformed);
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
@@ -332,6 +350,58 @@ public class FrameMain extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTransaksiActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelTransaksi());
+    }//GEN-LAST:event_btnTransaksiActionPerformed
+
+    private void btnCariBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariBarangActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelCariBarang());
+    }//GEN-LAST:event_btnCariBarangActionPerformed
+
+    private void btnDataBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDataBarangActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelDataBarang());
+    }//GEN-LAST:event_btnDataBarangActionPerformed
+
+    private void btnKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKategoriActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelKategori());
+    }//GEN-LAST:event_btnKategoriActionPerformed
+
+    private void btnBarangMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBarangMasukActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelBarangMasuk());
+    }//GEN-LAST:event_btnBarangMasukActionPerformed
+
+    private void btnPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPenggunaActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelPengguna());
+    }//GEN-LAST:event_btnPenggunaActionPerformed
+
+    private void btnLaporanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLaporanActionPerformed
+        // TODO add your handling code here:
+        tampilkanPanel(new panelLaporan());
+    }//GEN-LAST:event_btnLaporanActionPerformed
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        // TODO add your handling code here:
+
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin logout?",
+                "Konfirmasi Logout",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (pilihan == JOptionPane.YES_OPTION) {
+            new FrameLogin().setVisible(true);
+            this.dispose();
+        }
+
+    }//GEN-LAST:event_btnLogoutActionPerformed
 
     /**
      * @param args the command line arguments

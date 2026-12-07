@@ -8,12 +8,12 @@ package view;
  *
  * @author macproi52019
  */
-public class PanelTransaksi extends javax.swing.JPanel {
+public class panelTransaksi extends javax.swing.JPanel {
 
     /**
      * Creates new form PanelTransaksi
      */
-    public PanelTransaksi() {
+    public panelTransaksi() {
         initComponents();
     }
 
