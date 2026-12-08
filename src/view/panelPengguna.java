@@ -4,19 +4,71 @@
  */
 package view;
 
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.modelPengguna;
+import javax.swing.ButtonGroup;
 /**
  *
  * @author macproi52019
  */
 public class panelPengguna extends javax.swing.JPanel {
 
+    private final ButtonGroup statusGroup = new ButtonGroup();
+    private int selectedIdUser = 0;
     /**
      * Creates new form PanelTransaksi
      */
     public panelPengguna() {
         initComponents();
+        initStatusGroup();
+        loadTable();
+    }
+    
+    private void initStatusGroup() {
+        statusGroup.add(btnPenggunaAktif);
+        statusGroup.add(btnPenggunaNonaktif);
+        btnPenggunaAktif.setSelected(true);
+    }
+    
+    private String getPasswordInput() {
+        return new String(tPasswordPengguna.getPassword()).trim();
     }
 
+    private int getSelectedStatus() {
+        return btnPenggunaNonaktif.isSelected() ? 0 : 1;
+    }
+
+    private void setStatusRadio(int statusAktif) {
+        if (statusAktif == 1) {
+            btnPenggunaAktif.setSelected(true);
+        } else {
+            btnPenggunaNonaktif.setSelected(true);
+        }
+    }
+
+    private void bersihkanForm() {
+        selectedIdUser = 0;
+        tNamaPengguna.setText("");
+        tUsername.setText("");
+        tPasswordPengguna.setText("");
+        if (cPeranPengguna.getItemCount() > 0) {
+            cPeranPengguna.setSelectedIndex(0);
+        }
+        btnPenggunaAktif.setSelected(true);
+        tblPengguna.clearSelection();
+    }
+
+    private String cariPasswordLama(int idUser) {
+        modelPengguna dao = new modelPengguna();
+        for (modelPengguna item : dao.getPengguna()) {
+            if (item.getIdUser() == idUser) {
+                return item.getPasswordHash();
+            }
+        }
+        return "";
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -95,6 +147,12 @@ public class panelPengguna extends javax.swing.JPanel {
         panelIsiBarang.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setLayout(new java.awt.BorderLayout());
+
+        jScrollPane1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jScrollPane1MouseClicked(evt);
+            }
+        });
 
         tblPengguna.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -306,6 +364,7 @@ public class panelPengguna extends javax.swing.JPanel {
         btnSimpanPengguna.addActionListener(this::btnSimpanPenggunaActionPerformed);
 
         btnBatalPengguna.setText("Batal");
+        btnBatalPengguna.addActionListener(this::btnBatalPenggunaActionPerformed);
 
         javax.swing.GroupLayout jPanel18Layout = new javax.swing.GroupLayout(jPanel18);
         jPanel18.setLayout(jPanel18Layout);
@@ -396,12 +455,94 @@ public class panelPengguna extends javax.swing.JPanel {
 
     private void btnSimpanPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPenggunaActionPerformed
         // TODO add your handling code here:
+        String nama = tNamaPengguna.getText().trim();
+        String username = tUsername.getText().trim();
+        String password = getPasswordInput();
+        String role = cPeranPengguna.getSelectedItem() != null ? cPeranPengguna.getSelectedItem().toString() : "";
+        int statusAktif = getSelectedStatus();
+
+        if (nama.isEmpty() || username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama lengkap dan username wajib diisi.");
+            return;
+        }
+
+        modelPengguna dao = new modelPengguna();
+        boolean berhasil;
+
+        if (selectedIdUser == 0) {
+            if (password.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Password wajib diisi untuk pengguna baru.");
+                return;
+            }
+            modelPengguna penggunaBaru = new modelPengguna(0, nama, username, password, role, statusAktif);
+            berhasil = dao.tambahPengguna(penggunaBaru);
+            JOptionPane.showMessageDialog(this, berhasil ? "Data Berhasil Di Simpan" : "Data Gagal Di Simpan");
+        } else {
+            if (password.isEmpty()) {
+                password = cariPasswordLama(selectedIdUser);
+            }
+            modelPengguna penggunaUbah = new modelPengguna(selectedIdUser, nama, username, password, role, statusAktif);
+            berhasil = dao.updatePengguna(penggunaUbah);
+            JOptionPane.showMessageDialog(this, berhasil ? "Data Berhasil Di Ubah" : "Data Gagal Di Ubah");
+        }
+
+        if (berhasil) {
+            loadTable();
+            bersihkanForm();
+        }
     }//GEN-LAST:event_btnSimpanPenggunaActionPerformed
 
     private void btnPenggunaNonaktifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPenggunaNonaktifActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnPenggunaNonaktifActionPerformed
 
+    private void btnBatalPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalPenggunaActionPerformed
+        // TODO add your handling code here:
+        bersihkanForm();
+    }//GEN-LAST:event_btnBatalPenggunaActionPerformed
+
+    private void jScrollPane1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane1MouseClicked
+        // TODO add your handling code here:
+        int baris = tblPengguna.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+
+        selectedIdUser = Integer.parseInt(tblPengguna.getValueAt(baris, 0).toString());
+        tNamaPengguna.setText(tblPengguna.getValueAt(baris, 1).toString());
+        tUsername.setText(tblPengguna.getValueAt(baris, 2).toString());
+        cPeranPengguna.setSelectedItem(tblPengguna.getValueAt(baris, 3).toString());
+
+        String statusLabel = tblPengguna.getValueAt(baris, 4).toString();
+        setStatusRadio("Aktif".equalsIgnoreCase(statusLabel) ? 1 : 0);
+        tPasswordPengguna.setText("");
+    }//GEN-LAST:event_jScrollPane1MouseClicked
+
+    void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("ID");
+        tabel.addColumn("Nama");
+        tabel.addColumn("Username");
+        tabel.addColumn("Peran");
+        tabel.addColumn("Status");
+
+        modelPengguna dao = new modelPengguna();
+        List<modelPengguna> daftar = dao.getPengguna();
+
+        for (modelPengguna p : daftar) {
+            String statusText = (p.getStatusAktif() == 1) ? "Aktif" : "Nonaktif";
+            Object[] baris = {
+                p.getIdUser(),
+                p.getNamaLengkap(),
+                p.getUsername(),
+                p.getRole(),
+                statusText
+            };
+            tabel.addRow(baris);
+        }
+
+        tblPengguna.setModel(tabel);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatalPengguna;

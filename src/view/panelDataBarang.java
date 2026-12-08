@@ -4,19 +4,100 @@
  */
 package view;
 
+import java.util.List;
+import java.util.regex.Pattern;
+import javax.swing.JOptionPane;
+import javax.swing.RowFilter;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import model.modelDataBarang;
+
 /**
  *
  * @author macproi52019
  */
 public class panelDataBarang extends javax.swing.JPanel {
 
+    
+    private final modelDataBarang barangModel = new modelDataBarang();
+    private TableRowSorter<DefaultTableModel> sorter;
+    private boolean modeEdit = false;
     /**
      * Creates new form PanelTransaksi
      */
     public panelDataBarang() {
         initComponents();
+        initCustom();
+        loadTable();
+        bersihkanForm();
     }
 
+    private void initCustom() {
+        DefaultTableModel model = (DefaultTableModel) tblBarang.getModel();
+        sorter = new TableRowSorter<>(model);
+        tblBarang.setRowSorter(sorter);
+    }
+    
+    private void bersihkanForm() {
+        modeEdit = false;
+        tKodeBarang.setText("");
+        tKodeBarang.setEditable(true);
+        tNamaBarang.setText("");
+        if (cKategoriBarang.getItemCount() > 0) {
+            cKategoriBarang.setSelectedIndex(0);
+        }
+        if (cSatuanBarang.getItemCount() > 0) {
+            cSatuanBarang.setSelectedIndex(0);
+        }
+        tHargaBeli.setText("");
+        tHargaJual.setText("");
+        tStokAwal.setText("");
+        tStokMinimum.setText("");
+        btnBatalBarang.setSelected(true);
+        tblBarang.clearSelection();
+    }
+    
+    private double parseAngkaDouble(String teks) {
+        String bersih = teks.replaceAll("[^0-9.]", "").trim();
+        return bersih.isEmpty() ? 0 : Double.parseDouble(bersih);
+    }
+
+    private int parseAngkaInt(String teks) {
+        String bersih = teks.replaceAll("[^0-9]", "").trim();
+        return bersih.isEmpty() ? 0 : Integer.parseInt(bersih);
+    }
+    
+    private void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Kode");
+        tabel.addColumn("Nama");
+        tabel.addColumn("Kategori");
+        tabel.addColumn("Satuan");
+        tabel.addColumn("Harga");
+        tabel.addColumn("Stok");
+        tabel.addColumn("Status");
+
+        List<modelDataBarang> daftar = barangModel.getAllBarang();
+        for (modelDataBarang b : daftar) {
+            String statusText = b.getStok() > 0 ? "Tersedia" : "Habis";
+            Object[] baris = {
+                b.getKodeBarang(),
+                b.getNamaBarang(),
+                b.getNamaKategori(),
+                b.getSatuan(),
+                b.getHargaJual(),
+                b.getStok(),
+                statusText
+            };
+            tabel.addRow(baris);
+        }
+
+        tblBarang.setModel(tabel);
+        sorter = new TableRowSorter<>(tabel);
+        tblBarang.setRowSorter(sorter);
+    }
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -117,6 +198,11 @@ public class panelDataBarang extends javax.swing.JPanel {
         tCariBarang.setOpaque(true);
         tCariBarang.setPreferredSize(new java.awt.Dimension(480, 36));
         tCariBarang.addActionListener(this::tCariBarangActionPerformed);
+        tCariBarang.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariBarangKeyReleased(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelPencarianLayout = new javax.swing.GroupLayout(panelPencarian);
         panelPencarian.setLayout(panelPencarianLayout);
@@ -149,6 +235,12 @@ public class panelDataBarang extends javax.swing.JPanel {
         panelIsiBarang.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setLayout(new java.awt.BorderLayout());
+
+        jScrollPane1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jScrollPane1MouseClicked(evt);
+            }
+        });
 
         tblBarang.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -214,6 +306,7 @@ public class panelDataBarang extends javax.swing.JPanel {
         btnSimpanBarang.addActionListener(this::btnSimpanBarangActionPerformed);
 
         btnBatalBarang.setText("Batal");
+        btnBatalBarang.addActionListener(this::btnBatalBarangActionPerformed);
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -586,7 +679,79 @@ public class panelDataBarang extends javax.swing.JPanel {
 
     private void btnSimpanBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanBarangActionPerformed
         // TODO add your handling code here:
+        String kode = tKodeBarang.getText().trim();
+        String nama = tNamaBarang.getText().trim();
+        String kategori = cKategoriBarang.getSelectedItem() != null ? cKategoriBarang.getSelectedItem().toString() : "";
+        String satuan = cSatuanBarang.getSelectedItem() != null ? cSatuanBarang.getSelectedItem().toString() : "";
+        double hargaBeli = parseAngkaDouble(tHargaBeli.getText());
+        double hargaJual = parseAngkaDouble(tHargaJual.getText());
+        int stok = parseAngkaInt(tStokAwal.getText());
+
+        if (kode.isEmpty() || nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Kode barang dan nama barang wajib diisi.");
+            return;
+        }
+
+        modelDataBarang data = new modelDataBarang(
+                kode,
+                kategori,
+                kategori,
+                nama,
+                satuan,
+                hargaBeli,
+                hargaJual,
+                stok
+        );
+
+        boolean berhasil = modeEdit ? barangModel.updateBarang(data) : barangModel.tambahBarang(data);
+        if (berhasil) {
+            JOptionPane.showMessageDialog(this, modeEdit ? "Data barang berhasil diperbarui." : "Data barang berhasil disimpan.");
+            loadTable();
+            bersihkanForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan data barang.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnSimpanBarangActionPerformed
+
+    private void tCariBarangKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariBarangKeyReleased
+        // TODO add your handling code here:
+        if (sorter == null) {
+            return;
+        }
+        String keyword = tCariBarang.getText().trim();
+        if (keyword.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(keyword)));
+        }
+    }//GEN-LAST:event_tCariBarangKeyReleased
+
+    private void jScrollPane1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane1MouseClicked
+        // TODO add your handling code here:
+        int viewRow = tblBarang.getSelectedRow();
+        if (viewRow < 0) {
+            return;
+        }
+        int modelRow = tblBarang.convertRowIndexToModel(viewRow);
+        DefaultTableModel model = (DefaultTableModel) tblBarang.getModel();
+
+        modeEdit = true;
+        tKodeBarang.setText(model.getValueAt(modelRow, 0).toString());
+        tKodeBarang.setEditable(false);
+        tNamaBarang.setText(model.getValueAt(modelRow, 1).toString());
+        cKategoriBarang.setSelectedItem(model.getValueAt(modelRow, 2).toString());
+        cSatuanBarang.setSelectedItem(model.getValueAt(modelRow, 3).toString());
+        tHargaJual.setText(model.getValueAt(modelRow, 4).toString());
+        tStokAwal.setText(model.getValueAt(modelRow, 5).toString());
+
+        String status = model.getValueAt(modelRow, 6).toString();
+        btnStatusBarang.setSelected("Tersedia".equalsIgnoreCase(status));
+    }//GEN-LAST:event_jScrollPane1MouseClicked
+
+    private void btnBatalBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalBarangActionPerformed
+        // TODO add your handling code here:
+        bersihkanForm();
+    }//GEN-LAST:event_btnBatalBarangActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

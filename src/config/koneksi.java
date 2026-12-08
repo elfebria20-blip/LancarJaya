@@ -15,7 +15,7 @@ import java.sql.SQLException;
  */
 public class koneksi {
     
-    private static final String URL = "jdbc:mysql://localhost:3306/toko_lancar_jaya";
+    private static final String URL = "jdbc:mysql://localhost:3306/Lancar_jaya_";
     private static final String USER = "root";
     private static final String PASSWORD = "";
 
