@@ -5,7 +5,6 @@
 package view;
 
 import java.util.List;
-import java.util.UUID;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.RowFilter;
@@ -13,6 +12,7 @@ import javax.swing.table.TableRowSorter;
 import java.util.regex.Pattern;
 import model.modelKategori;
 import model.modelPengguna;
+import java.util.UUID;
 
 /**
  *
