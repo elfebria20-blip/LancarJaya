@@ -99,7 +99,7 @@ public class panelKategori extends javax.swing.JPanel {
         lblJudulDaftar = new javax.swing.JLabel();
         panelIsiBarang = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        tKategori = new javax.swing.JScrollPane();
+        jScrollPane1 = new javax.swing.JScrollPane();
         tblKategori = new javax.swing.JTable();
         containerTambah = new javax.swing.JPanel();
         keranjangIsi = new javax.swing.JPanel();
@@ -151,29 +151,37 @@ public class panelKategori extends javax.swing.JPanel {
         panelIsiBarang.setPreferredSize(new java.awt.Dimension(37, 40));
         panelIsiBarang.setLayout(new java.awt.BorderLayout());
 
+        jPanel2.setBackground(new java.awt.Color(255, 255, 255));
         jPanel2.setLayout(new java.awt.BorderLayout());
-
-        tKategori.setBackground(new java.awt.Color(255, 255, 255));
 
         tblKategori.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "Kode", "Nama Kategori"
+                "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblKategori.addAncestorListener(new javax.swing.event.AncestorListener() {
+            public void ancestorAdded(javax.swing.event.AncestorEvent evt) {
+                tblKategoriAncestorAdded(evt);
+            }
+            public void ancestorMoved(javax.swing.event.AncestorEvent evt) {
+            }
+            public void ancestorRemoved(javax.swing.event.AncestorEvent evt) {
+            }
+        });
         tblKategori.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblKategoriMouseClicked(evt);
             }
         });
-        tKategori.setViewportView(tblKategori);
+        jScrollPane1.setViewportView(tblKategori);
 
-        jPanel2.add(tKategori, java.awt.BorderLayout.CENTER);
+        jPanel2.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
         panelIsiBarang.add(jPanel2, java.awt.BorderLayout.CENTER);
 
@@ -422,22 +430,41 @@ public class panelKategori extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_btnBatalKategoriActionPerformed
 
+    private void tblKategoriAncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_tblKategoriAncestorAdded
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tblKategoriAncestorAdded
+
     private void tblKategoriMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblKategoriMouseClicked
-        // TODO add your handling code here:                                       
+        // TODO add your handling code here:                                     
 
     int baris = tblKategori.getSelectedRow();
 
-    if (baris != -1) {
-        kodeKategoriDipilih = tblKategori.getValueAt(baris, 0).toString();
-
-        tKodeKategori.setText(kodeKategoriDipilih);
-        tNamaKategori.setText(tblKategori.getValueAt(baris, 1).toString());
-
-        lblTambahKategori.setText("Ubah Kategori");
-        btnSimpanKategori.setText("Simpan Perubahan");
+    if (baris == -1) {
+        return;
     }
 
+    // Mengambil data dari tabel
+    int barisModel = tblKategori.convertRowIndexToModel(baris);
 
+    String kodeKategori = tblKategori.getModel()
+            .getValueAt(barisModel, 0).toString();
+
+    String namaKategori = tblKategori.getModel()
+            .getValueAt(barisModel, 1).toString();
+
+    // Menampilkan data ke form
+    kodeKategoriDipilih = kodeKategori;
+
+    tKodeKategori.setText(kodeKategori);
+    tNamaKategori.setText(namaKategori);
+
+    // Mengubah tampilan menjadi mode ubah
+    lblTambahKategori.setText("Ubah Kategori");
+    btnSimpanKategori.setText("Simpan Perubahan");
+
+
+        
+        
     }//GEN-LAST:event_tblKategoriMouseClicked
 
 
@@ -455,12 +482,12 @@ public class panelKategori extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPanel keranjangIsi;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JLabel lblTambahKategori;
     private javax.swing.JPanel panelIsiBarang;
     private javax.swing.JLabel tID;
-    private javax.swing.JScrollPane tKategori;
     private javax.swing.JTextField tKodeKategori;
     private javax.swing.JTextField tNamaKategori;
     private javax.swing.JTable tblKategori;
