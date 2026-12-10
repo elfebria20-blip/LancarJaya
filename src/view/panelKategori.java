@@ -153,6 +153,12 @@ public class panelKategori extends javax.swing.JPanel {
 
         jPanel2.setLayout(new java.awt.BorderLayout());
 
+        tKategori.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tKategoriMouseClicked(evt);
+            }
+        });
+
         tblKategori.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
@@ -437,6 +443,10 @@ public class panelKategori extends javax.swing.JPanel {
 
 
     }//GEN-LAST:event_tblKategoriMouseClicked
+
+    private void tKategoriMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tKategoriMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tKategoriMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

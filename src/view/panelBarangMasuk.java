@@ -4,18 +4,140 @@
  */
 package view;
 
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.modelBarangMasuk;
 /**
  *
  * @author macproi52019
  */
 public class panelBarangMasuk extends javax.swing.JPanel {
-
+private String noBarangMasukDipilih = null;
     /**
      * Creates new form PanelTransaksi
      */
     public panelBarangMasuk() {
         initComponents();
+
+        cBarang.setEnabled(true);
+        tHargaBeli.setEnabled(true);
+        tHargaBeli.setEditable(false);
+
+        loadBarang();
+        loadTable();
+        resetForm();
     }
+    
+    void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel();
+
+        tabel.addColumn("No Transaksi");
+        tabel.addColumn("Tanggal");
+        tabel.addColumn("Barang");
+        tabel.addColumn("Jumlah");
+        tabel.addColumn("Harga Beli");
+        tabel.addColumn("Satuan");
+
+        modelBarangMasuk barangMasuk = new modelBarangMasuk();
+        List<modelBarangMasuk> daftar = barangMasuk.tampilSemua();
+
+        for (modelBarangMasuk data : daftar) {
+            Object[] baris = {
+                data.getNo_barang_masuk(),
+                data.getTanggal_masuk(),
+                data.getKode_barang(),
+                data.getJumlah(),
+                data.getHarga_beli(),
+                data.getSatuan()
+            };
+
+            tabel.addRow(baris);
+        }
+
+        tblRiwayatBarangMasuk.setModel(tabel);
+
+        // Menyembunyikan kolom nomor transaksi
+        tblRiwayatBarangMasuk.getColumnModel()
+                .getColumn(0).setMinWidth(0);
+
+        tblRiwayatBarangMasuk.getColumnModel()
+                .getColumn(0).setMaxWidth(0);
+
+        tblRiwayatBarangMasuk.getColumnModel()
+                .getColumn(0).setPreferredWidth(0);
+    }
+    
+    void loadBarang() {
+        cBarang.removeAllItems();
+
+        String sql = "SELECT kode_barang, nama_barang "
+                + "FROM barang ORDER BY nama_barang ASC";
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                String barang = rs.getString("kode_barang")
+                        + " - " + rs.getString("nama_barang");
+
+                cBarang.addItem(barang);
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Gagal memuat barang: " + e.getMessage());
+        }
+    }
+    
+    private String generateNoBarangMasuk() {
+        modelBarangMasuk barangMasuk = new modelBarangMasuk();
+        List<modelBarangMasuk> daftar = barangMasuk.tampilSemua();
+
+        int nomorTerbesar = 0;
+
+        for (modelBarangMasuk data : daftar) {
+            String nomor = data.getNo_barang_masuk();
+
+            try {
+                int angka = Integer.parseInt(nomor.substring(2));
+
+                if (angka > nomorTerbesar) {
+                    nomorTerbesar = angka;
+                }
+
+            } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+                // Lewati nomor yang formatnya tidak sesuai
+            }
+        }
+
+        return String.format("BM%03d", nomorTerbesar + 1);
+    }
+    
+    void resetForm() {
+
+    tTanggal.setDate(new java.util.Date());
+
+    if (cBarang.getItemCount() > 0) {
+        cBarang.setSelectedIndex(0);
+    }
+
+    tJumlah.setText("");
+    tHargaBeli.setText("");
+
+    if (cSatuan.getItemCount() > 0) {
+        cSatuan.setSelectedIndex(0);
+    }
+
+    noBarangMasukDipilih = null;
+
+    tJumlah.requestFocus();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -31,7 +153,7 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         lblJudulDaftar = new javax.swing.JLabel();
         panelIsiBarang = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
+        tBarangmasuk = new javax.swing.JScrollPane();
         tblRiwayatBarangMasuk = new javax.swing.JTable();
         containerKeranjang = new javax.swing.JPanel();
         keranjangIsi = new javax.swing.JPanel();
@@ -55,6 +177,7 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         lblRupiahBarang1 = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
         btnSimpan = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
         btnBatal = new javax.swing.JButton();
         jPanel12 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
@@ -108,9 +231,14 @@ public class panelBarangMasuk extends javax.swing.JPanel {
                 "Tanggal", "Barang", "Jumlah", "Harga Beli", "Satuan"
             }
         ));
-        jScrollPane1.setViewportView(tblRiwayatBarangMasuk);
+        tblRiwayatBarangMasuk.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblRiwayatBarangMasukMouseClicked(evt);
+            }
+        });
+        tBarangmasuk.setViewportView(tblRiwayatBarangMasuk);
 
-        jPanel2.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        jPanel2.add(tBarangmasuk, java.awt.BorderLayout.CENTER);
 
         panelIsiBarang.add(jPanel2, java.awt.BorderLayout.CENTER);
 
@@ -175,6 +303,7 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         jPanel9.setBackground(new java.awt.Color(255, 255, 255));
 
         cBarang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Beras cap lele", "Beras cap ikan mas", "Beras cap tiga raja", "Minyak Kita", "Minyak Fitri", "Minyak Fortuner", "Tepung Tapioka", "Tepung Beras", "Telur Ayam", "Telur bebek", "Gula pasir" }));
+        cBarang.addActionListener(this::cBarangActionPerformed);
 
         javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
         jPanel9.setLayout(jPanel9Layout);
@@ -283,27 +412,39 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         btnSimpan.setText("Simpan");
         btnSimpan.addActionListener(this::btnSimpanActionPerformed);
 
+        btnHapus.setBackground(new java.awt.Color(0, 102, 102));
+        btnHapus.setForeground(new java.awt.Color(255, 255, 255));
+        btnHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-save-20.png"))); // NOI18N
+        btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
+
         btnBatal.setText("Batal");
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
 
         javax.swing.GroupLayout jPanel18Layout = new javax.swing.GroupLayout(jPanel18);
         jPanel18.setLayout(jPanel18Layout);
         jPanel18Layout.setHorizontalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(btnSimpan)
-                .addGap(20, 20, 20)
-                .addComponent(btnBatal)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addContainerGap()
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel18Layout.createSequentialGroup()
+                        .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 53, Short.MAX_VALUE)
+                        .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
         );
         jPanel18Layout.setVerticalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, 41, Short.MAX_VALUE)
-                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(15, Short.MAX_VALUE))
+                .addGap(22, 22, 22)
+                .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(22, Short.MAX_VALUE))
         );
 
         jPanel12.setBackground(new java.awt.Color(255, 255, 255));
@@ -395,7 +536,7 @@ public class panelBarangMasuk extends javax.swing.JPanel {
                         .addGap(18, 18, 18)
                         .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(75, Short.MAX_VALUE))
+                .addContainerGap(23, Short.MAX_VALUE))
         );
 
         keranjangIsi.add(jPanel6, java.awt.BorderLayout.CENTER);
@@ -423,11 +564,256 @@ public class panelBarangMasuk extends javax.swing.JPanel {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
+        if (tTanggal.getDate() == null) {
+            JOptionPane.showMessageDialog(null, "Tanggal harus diisi!");
+            return;
+        }
+
+        if (cBarang.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(null, "Barang harus dipilih!");
+            cBarang.requestFocus();
+            return;
+        }
+
+        if (tJumlah.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Jumlah harus diisi!");
+            tJumlah.requestFocus();
+            return;
+        }
+
+        if (tHargaBeli.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Harga beli harus diisi!");
+            return;
+        }
+
+        if (cSatuan.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(null, "Satuan harus dipilih!");
+            return;
+        }
+
+        try {
+            String tanggal_masuk = new SimpleDateFormat("yyyy-MM-dd")
+                    .format(tTanggal.getDate());
+
+            String kode_barang = cBarang.getSelectedItem()
+                    .toString().split(" - ")[0];
+
+            String username = "admin";
+
+            String satuan = cSatuan.getSelectedItem().toString();
+
+            String harga_beli = tHargaBeli.getText().trim();
+
+            String keterangan = "";
+
+            int jumlah = Integer.parseInt(tJumlah.getText().trim());
+
+            if (jumlah <= 0) {
+                JOptionPane.showMessageDialog(null,
+                        "Jumlah harus lebih dari 0!");
+                return;
+            }
+
+            modelBarangMasuk barangMasuk = new modelBarangMasuk(
+                    noBarangMasukDipilih == null
+                            ? generateNoBarangMasuk()
+                            : noBarangMasukDipilih,
+                    tanggal_masuk,
+                    kode_barang,
+                    username,
+                    satuan,
+                    harga_beli,
+                    keterangan,
+                    jumlah
+            );
+
+            boolean berhasil;
+
+            if (noBarangMasukDipilih == null) {
+                berhasil = barangMasuk.tambah();
+
+                if (berhasil) {
+                    JOptionPane.showMessageDialog(null,
+                            "Barang Masuk Berhasil Ditambahkan");
+                } else {
+                    JOptionPane.showMessageDialog(null,
+                            "Barang Masuk Gagal Ditambahkan");
+                }
+
+            } else {
+                int pilihan = JOptionPane.showConfirmDialog(
+                        this,
+                        "Yakin ingin menyimpan perubahan barang masuk?",
+                        "Konfirmasi",
+                        JOptionPane.YES_NO_OPTION
+                );
+
+                if (pilihan != JOptionPane.YES_OPTION) {
+                    return;
+                }
+
+                berhasil = barangMasuk.ubah();
+
+                if (berhasil) {
+                    JOptionPane.showMessageDialog(null,
+                            "Barang Masuk Berhasil Diubah");
+                } else {
+                    JOptionPane.showMessageDialog(null,
+                            "Barang Masuk Gagal Diubah");
+                }
+            }
+
+            if (berhasil) {
+                loadTable();
+                resetForm();
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null,
+                    "Jumlah harus berupa angka!");
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null,
+                    "Terjadi kesalahan: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void cBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cBarangActionPerformed
+        // TODO add your handling code here:
+        if (cBarang.getSelectedItem() == null) {
+            return;
+        }
+
+        String kode_barang = cBarang.getSelectedItem()
+                .toString().split(" - ")[0];
+
+        String sql = "SELECT harga_beli, satuan "
+                + "FROM barang WHERE kode_barang = ?";
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, kode_barang);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                tHargaBeli.setText(rs.getString("harga_beli"));
+                cSatuan.setSelectedItem(rs.getString("satuan"));
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Gagal mengambil data barang: " + e.getMessage());
+        }
+    }//GEN-LAST:event_cBarangActionPerformed
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin membatalkan input?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (pilihan == JOptionPane.YES_OPTION) {
+            resetForm();
+            tblRiwayatBarangMasuk.clearSelection();
+        }
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void tblRiwayatBarangMasukMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblRiwayatBarangMasukMouseClicked
+        // TODO add your handling code here:
+        int baris = tblRiwayatBarangMasuk.getSelectedRow();
+
+        if (baris != -1) {
+
+            noBarangMasukDipilih = tblRiwayatBarangMasuk
+                    .getValueAt(baris, 0).toString();
+
+            try {
+                java.util.Date tanggal = new SimpleDateFormat("yyyy-MM-dd")
+                        .parse(tblRiwayatBarangMasuk
+                                .getValueAt(baris, 1).toString());
+
+                tTanggal.setDate(tanggal);
+
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null,
+                        "Gagal mengambil tanggal: " + e.getMessage());
+            }
+
+            String kode_barang = tblRiwayatBarangMasuk
+                    .getValueAt(baris, 2).toString();
+
+            for (int i = 0; i < cBarang.getItemCount(); i++) {
+                if (cBarang.getItemAt(i).toString()
+                        .startsWith(kode_barang + " - ")) {
+
+                    cBarang.setSelectedIndex(i);
+                    break;
+                }
+            }
+
+            tJumlah.setText(
+                    tblRiwayatBarangMasuk.getValueAt(baris, 3).toString()
+            );
+
+            tHargaBeli.setText(
+                    tblRiwayatBarangMasuk.getValueAt(baris, 4).toString()
+            );
+
+            cSatuan.setSelectedItem(
+                    tblRiwayatBarangMasuk.getValueAt(baris, 5).toString()
+            );
+        }
+    }//GEN-LAST:event_tblRiwayatBarangMasukMouseClicked
+
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        // TODO add your handling code here:
+        if (noBarangMasukDipilih == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Pilih transaksi yang ingin dihapus terlebih dahulu!"
+            );
+            return;
+        }
+
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin menghapus transaksi "
+                + noBarangMasukDipilih + "?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (pilihan == JOptionPane.YES_OPTION) {
+            modelBarangMasuk barangMasuk = new modelBarangMasuk();
+            barangMasuk.setNo_barang_masuk(noBarangMasukDipilih);
+
+            if (barangMasuk.hapus()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data barang masuk berhasil dihapus!"
+                );
+
+                loadTable();
+                resetForm();
+                tblRiwayatBarangMasuk.clearSelection();
+
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data barang masuk gagal dihapus!"
+                );
+            }
+        }
+    }//GEN-LAST:event_btnHapusActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnHapus;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cBarang;
     private javax.swing.JComboBox<String> cSatuan;
@@ -451,12 +837,12 @@ public class panelBarangMasuk extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPanel keranjangIsi;
     private javax.swing.JLabel lblCatatBarangMasuk;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JLabel lblRupiahBarang1;
     private javax.swing.JPanel panelIsiBarang;
+    private javax.swing.JScrollPane tBarangmasuk;
     private javax.swing.JTextField tHargaBeli;
     private javax.swing.JTextField tJumlah;
     private com.toedter.calendar.JDateChooser tTanggal;
