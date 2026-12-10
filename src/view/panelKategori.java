@@ -153,6 +153,8 @@ public class panelKategori extends javax.swing.JPanel {
 
         jPanel2.setLayout(new java.awt.BorderLayout());
 
+        tKategori.setBackground(new java.awt.Color(255, 255, 255));
+
         tblKategori.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},

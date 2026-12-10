@@ -10,6 +10,12 @@ import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.JButton;
+import javax.swing.BorderFactory;
 
 /**
  *
@@ -24,8 +30,14 @@ public class FrameMain extends javax.swing.JFrame {
      */
     public FrameMain() {
         initComponents();
+
+        aturTampilanModern();
         tampilkanTanggalJam();
+
+        setMenuAktif(btnKategori);
         tampilkanPanel(new panelKategori());
+
+        setLocationRelativeTo(null);
     }
 
     private void tampilkanPanel(JPanel panel) {
@@ -45,6 +57,110 @@ public class FrameMain extends javax.swing.JFrame {
         });
 
         timer.start();
+    }
+
+    private final Color WARNA_UTAMA = new Color(0, 143, 131);
+    private final Color WARNA_AKTIF = new Color(230, 244, 241);
+    private final Color WARNA_HOVER = new Color(245, 248, 250);
+    private final Color WARNA_TEKS = new Color(100, 116, 139);
+
+    private JButton menuAktif;
+
+    private void aturTampilanModern() {
+
+        Color putih = Color.WHITE;
+        Color background = new Color(245, 247, 250);
+
+        // Background utama
+        getContentPane().setBackground(background);
+        contentPanel.setBackground(background);
+
+        // Header
+        headerPanel.setBackground(putih);
+        jPanel1.setBackground(putih);
+        jPanel2.setBackground(putih);
+
+        // Sidebar
+        sidebarPanel.setBackground(putih);
+        jPanel4.setBackground(putih);
+        jPanel3.setBackground(putih);
+
+        // Identitas toko
+        lblToko.setForeground(WARNA_UTAMA);
+        txtToko.setForeground(WARNA_TEKS);
+
+        // Informasi pengguna dan tanggal
+        lblMasukSebagai.setForeground(WARNA_TEKS);
+        lblTanggalJam.setForeground(WARNA_TEKS);
+
+        // Pengaturan tombol menu
+        aturTombolMenu(btnTransaksi);
+        aturTombolMenu(btnCariBarang);
+        aturTombolMenu(btnDataBarang);
+        aturTombolMenu(btnKategori);
+        aturTombolMenu(btnBarangMasuk);
+        aturTombolMenu(btnPengguna);
+        aturTombolMenu(btnLaporan);
+
+        // Tombol logout
+        btnLogout.setBackground(putih);
+        btnLogout.setForeground(WARNA_TEKS);
+        btnLogout.setFocusPainted(false);
+        btnLogout.setBorderPainted(false);
+        btnLogout.setContentAreaFilled(false);
+        btnLogout.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    private void setMenuAktif(JButton tombol) {
+
+        JButton[] daftarMenu = {
+            btnTransaksi,
+            btnCariBarang,
+            btnDataBarang,
+            btnKategori,
+            btnBarangMasuk,
+            btnPengguna,
+            btnLaporan
+        };
+
+        // Semua menu kembali abu-abu
+        for (JButton menu : daftarMenu) {
+
+            menu.setForeground(new Color(100, 116, 139));
+
+            menu.setFont(new java.awt.Font(
+                    "Plus Jakarta Sans", java.awt.Font.PLAIN, 14
+            ));
+        }
+
+        // Menu yang diklik menjadi hijau
+        menuAktif = tombol;
+
+        tombol.setForeground(new Color(0, 143, 131));
+
+        tombol.setFont(new java.awt.Font(
+                "Plus Jakarta Sans", java.awt.Font.BOLD, 14
+        ));
+    }
+
+    private void aturTombolMenu(JButton tombol) {
+
+        tombol.setFont(new java.awt.Font(
+                "Plus Jakarta Sans", java.awt.Font.PLAIN, 14
+        ));
+
+        tombol.setForeground(new Color(100, 116, 139));
+
+        // Menghilangkan kotak dan garis tombol
+        tombol.setBorder(BorderFactory.createEmptyBorder(10, 23, 10, 10));
+        tombol.setBorderPainted(false);
+        tombol.setFocusPainted(false);
+        tombol.setContentAreaFilled(false);
+        tombol.setOpaque(false);
+
+        tombol.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        tombol.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        tombol.setIconTextGap(14);
     }
 
     /**
@@ -325,10 +441,10 @@ public class FrameMain extends javax.swing.JFrame {
                 .addGap(0, 0, 0)
                 .addComponent(btnBarangMasuk, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
-                .addComponent(btnPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
                 .addComponent(btnLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 0, 0)
+                .addComponent(btnPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(69, Short.MAX_VALUE))
         );
 
         sidebarPanel.add(jPanel4, java.awt.BorderLayout.PAGE_START);
@@ -353,42 +469,49 @@ public class FrameMain extends javax.swing.JFrame {
 
     private void btnTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTransaksiActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnTransaksi);
         tampilkanPanel(new panelTransaksi());
     }//GEN-LAST:event_btnTransaksiActionPerformed
 
     private void btnCariBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariBarangActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnCariBarang);
         tampilkanPanel(new panelCariBarang());
     }//GEN-LAST:event_btnCariBarangActionPerformed
 
     private void btnDataBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDataBarangActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnDataBarang);
         tampilkanPanel(new panelDataBarang());
     }//GEN-LAST:event_btnDataBarangActionPerformed
 
     private void btnKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKategoriActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnKategori);
         tampilkanPanel(new panelKategori());
     }//GEN-LAST:event_btnKategoriActionPerformed
 
     private void btnBarangMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBarangMasukActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnBarangMasuk);
         tampilkanPanel(new panelBarangMasuk());
     }//GEN-LAST:event_btnBarangMasukActionPerformed
 
     private void btnPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPenggunaActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnPengguna);
         tampilkanPanel(new panelPengguna());
     }//GEN-LAST:event_btnPenggunaActionPerformed
 
     private void btnLaporanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLaporanActionPerformed
         // TODO add your handling code here:
+        setMenuAktif(btnLaporan);
         tampilkanPanel(new panelLaporan());
     }//GEN-LAST:event_btnLaporanActionPerformed
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
-
+        setMenuAktif(btnLogout);
         int pilihan = JOptionPane.showConfirmDialog(
                 this,
                 "Yakin ingin logout?",
