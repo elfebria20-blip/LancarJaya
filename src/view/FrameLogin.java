@@ -6,6 +6,17 @@ package view;
 
 import java.awt.Image;
 import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
+import model.modelPengguna;
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import javax.swing.JPanel;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
 
 /**
  *
@@ -18,11 +29,28 @@ public class FrameLogin extends javax.swing.JFrame {
     /**
      * Creates new form FrameLogin
      */
-    public FrameLogin() {
-        initComponents();
-        setSize(1308, 750);
-        setLocationRelativeTo(null);
-    }
+   public FrameLogin() {
+    initComponents();
+
+    setSize(1308, 750);
+    setLocationRelativeTo(null);
+
+    tPassword.setText("");
+   
+}
+   
+   private void panelRounded(JPanel panel) {
+    panel.setOpaque(true);
+    panel.setBackground(Color.WHITE);
+
+    panel.setBorder(
+        javax.swing.BorderFactory.createLineBorder(
+            new Color(204, 204, 204),
+            1,
+            true
+        )
+    );
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -89,7 +117,7 @@ public class FrameLogin extends javax.swing.JFrame {
 
         roleContainer.setBackground(new java.awt.Color(255, 255, 255));
 
-        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kasir", "Pemilik" }));
+        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kasir", "Pemilik Toko" }));
 
         javax.swing.GroupLayout roleContainerLayout = new javax.swing.GroupLayout(roleContainer);
         roleContainer.setLayout(roleContainerLayout);
@@ -139,6 +167,7 @@ public class FrameLogin extends javax.swing.JFrame {
         passContainer.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
 
         tPassword.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 8));
+        tPassword.addActionListener(this::tPasswordActionPerformed);
 
         btnMata.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-eye-20.png"))); // NOI18N
         btnMata.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
@@ -251,7 +280,6 @@ public class FrameLogin extends javax.swing.JFrame {
 
         lblLogo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/logo/logo_lancar_jaya_figma_260x250.png"))); // NOI18N
-        lblLogo.setPreferredSize(new java.awt.Dimension(260, 250));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -287,11 +315,54 @@ public class FrameLogin extends javax.swing.JFrame {
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
+        modelPengguna pengguna = new modelPengguna ();
+        pengguna.setUsername(tUsername.getText());
+        pengguna.setPassword(new String(tPassword.getPassword()));
+        
+        boolean login = pengguna.login();
+        if (login==true){
+        new FrameMain().setVisible(true);
+        dispose();  
+        }else{
+            JOptionPane.showMessageDialog(null,
+                    "Maaf Username atau password salah",
+                    "Login gagal",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void btnMataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMataActionPerformed
         // TODO add your handling code here:
+         // TODO add your handling code here:
+        if (btnMata.isSelected()){
+            tPassword.setEchoChar((char)0);
+        }else {
+            tPassword.setEchoChar('\u2022');
+        }
+    
     }//GEN-LAST:event_btnMataActionPerformed
+
+    private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
+        // TODO add your handling code here:
+        modelPengguna pengguna = new modelPengguna();
+        
+        pengguna.setUsername(tUsername.getText());
+        pengguna.setPassword(tPassword.getText());
+        
+        boolean login = pengguna.login();
+        
+        if (login == true){
+            new FrameMain().setVisible(true);
+            dispose();
+        }else {
+            JOptionPane.showMessageDialog(
+                    null, 
+                    "Maaf username atau password salah", 
+                    "Login gagal", JOptionPane.WARNING_MESSAGE);
+        }
+       
+    }//GEN-LAST:event_tPasswordActionPerformed
 
     /**
      * @param args the command line arguments
@@ -341,4 +412,5 @@ public class FrameLogin extends javax.swing.JFrame {
     private javax.swing.JTextField tUsername;
     private javax.swing.JPanel usrContainer;
     // End of variables declaration//GEN-END:variables
+
 }

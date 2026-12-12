@@ -15,19 +15,22 @@ import java.sql.SQLException;
  */
 public class koneksi {
     
-    private static final String URL = "jdbc:mysql://localhost:3306/toko_lancar_jaya";
-    private static final String USER = "root";
-    private static final String PASSWORD = "";
-
-    public static Connection getConnection() {
-        Connection conn = null;
-
+   public static Connection getConnection() {
         try {
-            conn = DriverManager.getConnection(URL, USER, PASSWORD);
-        } catch (SQLException e) {
-            System.out.println("Koneksi database gagal: " + e.getMessage());
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            String url = "jdbc:mysql://localhost:3306/toko_lancarjayaa";
+            String user = "root";
+            String password = "";
+
+            Connection conn = DriverManager.getConnection(url, user, password);
+
+            System.out.println("Koneksi database berhasil!");
+            return conn;
+
+        } catch (ClassNotFoundException | SQLException e) {
+            System.out.println("Detail koneksi gagal: " + e.getMessage());
+            return null;
         }
-        return conn;
     }
-    
 }

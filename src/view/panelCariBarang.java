@@ -4,6 +4,13 @@
  */
 package view;
 
+import model.modelCariBarang;
+import model.modelDataBarang;
+
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 /**
  *
  * @author macproi52019
@@ -13,9 +20,91 @@ public class panelCariBarang extends javax.swing.JPanel {
     /**
      * Creates new form PanelTransaksi
      */
-    public panelCariBarang() {
-        initComponents();
+  
+public panelCariBarang() {
+    initComponents();
+
+    aturTabel();
+
+    tCariBarang.setText("");
+
+    pencarianOtomatis();
+
+    tampilkanBarang("");
+}
+
+// METHOD MENGATUR TABEL
+private void aturTabel() {
+
+    DefaultTableModel model = new DefaultTableModel();
+
+    model.addColumn("Kode");
+    model.addColumn("Nama Barang");
+    model.addColumn("Kategori");
+    model.addColumn("Harga");
+    model.addColumn("Stok");
+    model.addColumn("Status");
+
+    tblBarang.setModel(model);
+    tblBarang.setRowHeight(30);
+}
+
+// METHOD MENAMPILKAN DATA BARANG
+private void tampilkanBarang(String keyword) {
+
+    DefaultTableModel model =
+            (DefaultTableModel) tblBarang.getModel();
+
+    model.setRowCount(0);
+
+    List<modelDataBarang> daftarBarang =
+            modelCariBarang.cari(keyword);
+
+    for (modelDataBarang barang : daftarBarang) {
+
+        String status;
+
+        if (barang.getStok() <= barang.getStok_minimum()) {
+            status = "Stok Menipis";
+        } else {
+            status = "Tersedia";
+        }
+
+        model.addRow(new Object[]{
+            barang.getKode_barang(),
+            barang.getNama_barang(),
+            barang.getKode_kategori(),
+            barang.getHarga_jual(),
+            barang.getStok(),
+            status
+        });
     }
+}
+
+// METHOD PENCARIAN OTOMATIS
+private void pencarianOtomatis() {
+
+    tCariBarang.getDocument().addDocumentListener(
+        new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                tampilkanBarang(tCariBarang.getText().trim());
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                tampilkanBarang(tCariBarang.getText().trim());
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                tampilkanBarang(tCariBarang.getText().trim());
+            }
+        }
+    );
+}
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -34,7 +123,7 @@ public class panelCariBarang extends javax.swing.JPanel {
         tCariBarang = new javax.swing.JTextField();
         panelIsiBarang = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
+        tCaribarang = new javax.swing.JScrollPane();
         tblBarang = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(252, 249, 255));
@@ -124,9 +213,9 @@ public class panelCariBarang extends javax.swing.JPanel {
                 "Kode", "Nama Barang", "Kategori", "Harga ", "Stok", "Status"
             }
         ));
-        jScrollPane1.setViewportView(tblBarang);
+        tCaribarang.setViewportView(tblBarang);
 
-        jPanel2.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        jPanel2.add(tCaribarang, java.awt.BorderLayout.CENTER);
 
         panelIsiBarang.add(jPanel2, java.awt.BorderLayout.CENTER);
 
@@ -156,11 +245,11 @@ public class panelCariBarang extends javax.swing.JPanel {
     private javax.swing.JPanel headerPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JPanel panelIsiBarang;
     private javax.swing.JPanel panelPencarian;
     private javax.swing.JTextField tCariBarang;
+    private javax.swing.JScrollPane tCaribarang;
     private javax.swing.JTable tblBarang;
     // End of variables declaration//GEN-END:variables
 }
