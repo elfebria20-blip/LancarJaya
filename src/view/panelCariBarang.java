@@ -64,17 +64,17 @@ private void tampilkanBarang(String keyword) {
 
         String status;
 
-        if (barang.getStok() <= barang.getStok_minimum()) {
+        if (barang.getStok() <= barang.getStokMinimum()) {
             status = "Stok Menipis";
         } else {
             status = "Tersedia";
         }
 
         model.addRow(new Object[]{
-            barang.getKode_barang(),
-            barang.getNama_barang(),
-            barang.getKode_kategori(),
-            barang.getHarga_jual(),
+            barang.getKodeBarang(),
+            barang.getNamaBarang(),
+            barang.getKodeKategori(),
+            barang.getHargaJual(),
             barang.getStok(),
             status
         });

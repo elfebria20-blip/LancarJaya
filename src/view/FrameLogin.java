@@ -319,16 +319,16 @@ public class FrameLogin extends javax.swing.JFrame {
         pengguna.setUsername(tUsername.getText());
         pengguna.setPassword(new String(tPassword.getPassword()));
         
-        boolean login = pengguna.login();
-        if (login==true){
-        new FrameMain().setVisible(true);
-        dispose();  
-        }else{
-            JOptionPane.showMessageDialog(null,
-                    "Maaf Username atau password salah",
-                    "Login gagal",
-                    JOptionPane.WARNING_MESSAGE);
-        }
+        modelPengguna userLogin = pengguna.login();
+            if (userLogin != null) {
+                new FrameMain().setVisible(true);
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "Maaf Username atau password salah",
+                        "Login gagal",
+                        JOptionPane.WARNING_MESSAGE);
+            }
     
     }//GEN-LAST:event_btnLoginActionPerformed
 
@@ -346,22 +346,17 @@ public class FrameLogin extends javax.swing.JFrame {
     private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
         // TODO add your handling code here:
         modelPengguna pengguna = new modelPengguna();
-        
-        pengguna.setUsername(tUsername.getText());
-        pengguna.setPassword(tPassword.getText());
-        
-        boolean login = pengguna.login();
-        
-        if (login == true){
+        // pastikan username dan password sudah di-set ke objek pengguna di atas
+
+        modelPengguna userLogin = pengguna.login();
+        if (userLogin != null) {
             new FrameMain().setVisible(true);
             dispose();
-        }else {
-            JOptionPane.showMessageDialog(
-                    null, 
-                    "Maaf username atau password salah", 
+        } else {
+            JOptionPane.showMessageDialog(null,
+                    "Maaf username atau password salah",
                     "Login gagal", JOptionPane.WARNING_MESSAGE);
         }
-       
     }//GEN-LAST:event_tPasswordActionPerformed
 
     /**

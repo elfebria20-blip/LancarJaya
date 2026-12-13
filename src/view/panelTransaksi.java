@@ -104,20 +104,16 @@ public class panelTransaksi extends javax.swing.JPanel {
     }
 
     private void loadBarang() {
-
         modelBarang.setRowCount(0);
 
-        List<modelDataBarang> daftar
-                = modelCariBarang.cari("");
-
+        List<modelDataBarang> daftar = modelCariBarang.cari("");
         for (modelDataBarang barang : daftar) {
-
             modelBarang.addRow(new Object[]{
-                barang.getKode_barang(),
-                barang.getNama_barang(),
-                barang.getKode_kategori(),
+                barang.getKodeBarang(),
+                barang.getNamaBarang(),
+                barang.getNamaKategori() != null ? barang.getNamaKategori() : barang.getKodeKategori(),
                 barang.getStok(),
-                barang.getHarga_jual()
+                BigDecimal.valueOf(barang.getHargaJual())
             });
         }
     }
@@ -146,20 +142,16 @@ public class panelTransaksi extends javax.swing.JPanel {
     }
 
     private void cariBarang() {
-
         modelBarang.setRowCount(0);
 
-        List<modelDataBarang> daftar
-                = modelCariBarang.cari(jTextField1.getText());
-
+        List<modelDataBarang> daftar = modelCariBarang.cari(jTextField1.getText());
         for (modelDataBarang barang : daftar) {
-
             modelBarang.addRow(new Object[]{
-                barang.getKode_barang(),
-                barang.getNama_barang(),
-                barang.getKode_kategori(),
+                barang.getKodeBarang(),
+                barang.getNamaBarang(),
+                barang.getNamaKategori() != null ? barang.getNamaKategori() : barang.getKodeKategori(),
                 barang.getStok(),
-                barang.getHarga_jual()
+                BigDecimal.valueOf(barang.getHargaJual())
             });
         }
     }
