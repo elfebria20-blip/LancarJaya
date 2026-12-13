@@ -4,17 +4,276 @@
  */
 package view;
 
+import model.modelCariBarang;
+import model.modelDataBarang;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Locale;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.TableModelEvent;
+import component.cardKeranjang;
+import javax.swing.table.DefaultTableCellRenderer;
+import java.util.ArrayList;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import config.FormatUang;
+
 /**
  *
  * @author macproi52019
  */
 public class panelTransaksi extends javax.swing.JPanel {
 
+    private DefaultTableModel modelBarang;
+    private DefaultTableModel modelKeranjang;
+
+    private List<cardKeranjang> daftarKeranjang = new ArrayList<>();
+
+    private NumberFormat formatRupiah
+            = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+
     /**
      * Creates new form PanelTransaksi
      */
     public panelTransaksi() {
         initComponents();
+
+        keranjangContent.setLayout(
+                new javax.swing.BoxLayout(keranjangContent, javax.swing.BoxLayout.Y_AXIS)
+        );
+
+        initTable();
+        loadBarang();
+        eventPencarian();
+        eventPilihBarang();
+    }
+
+    private void initTable() {
+
+        // Tabel daftar barang
+        modelBarang = new DefaultTableModel(
+                new Object[]{"Kode Barang", "Nama Barang", "Kategori", "Stok", "Harga"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getColumnClass(int column) {
+                return column == 4 ? BigDecimal.class : Object.class;
+            }
+        };
+
+        tblBarang.setModel(modelBarang);
+
+// Menampilkan harga dalam format Rupiah
+        tblBarang.getColumnModel().getColumn(4)
+                .setCellRenderer(new DefaultTableCellRenderer() {
+                    @Override
+                    protected void setValue(Object value) {
+                        if (value instanceof BigDecimal) {
+                            setText(formatRupiah.format(value));
+                        } else {
+                            setText("");
+                        }
+                        setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+                    }
+                });
+
+    }
+
+    private void eventPilihBarang() {
+
+        tblBarang.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+
+                int row = tblBarang.getSelectedRow();
+
+                if (row != -1) {
+                    tambahKeranjang();
+                }
+            }
+        });
+
+    }
+
+    private void loadBarang() {
+
+        modelBarang.setRowCount(0);
+
+        List<modelDataBarang> daftar
+                = modelCariBarang.cari("");
+
+        for (modelDataBarang barang : daftar) {
+
+            modelBarang.addRow(new Object[]{
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKode_kategori(),
+                barang.getStok(),
+                barang.getHarga_jual()
+            });
+        }
+    }
+
+    private void eventPencarian() {
+
+        jTextField1.getDocument().addDocumentListener(
+                new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                cariBarang();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                cariBarang();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                cariBarang();
+            }
+        }
+        );
+    }
+
+    private void cariBarang() {
+
+        modelBarang.setRowCount(0);
+
+        List<modelDataBarang> daftar
+                = modelCariBarang.cari(jTextField1.getText());
+
+        for (modelDataBarang barang : daftar) {
+
+            modelBarang.addRow(new Object[]{
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKode_kategori(),
+                barang.getStok(),
+                barang.getHarga_jual()
+            });
+        }
+    }
+
+    private void tambahKeranjang() {
+
+        int row = tblBarang.getSelectedRow();
+
+        if (row == -1) {
+            return;
+        }
+
+        String kode = tblBarang.getValueAt(row, 0).toString();
+        String nama = tblBarang.getValueAt(row, 1).toString();
+
+        BigDecimal harga = new BigDecimal(
+                tblBarang.getValueAt(row, 4).toString()
+        );
+        int stok = Integer.parseInt(
+                tblBarang.getValueAt(row, 3).toString()
+        );
+
+        if (stok <= 0) {
+            JOptionPane.showMessageDialog(this, "Stok barang habis!");
+            return;
+        }
+
+        // Membuat card keranjang
+        cardKeranjang card = new cardKeranjang();
+
+        card.setDataBarang(kode, nama, harga, stok);
+
+        // Aksi ketika jumlah barang berubah
+        card.setAksiJumlah(() -> hitungTotalKeranjang());
+
+        // Aksi ketika tombol hapus diklik
+        card.setAksiHapus(() -> {
+            daftarKeranjang.remove(card);
+            keranjangContent.remove(card);
+
+            keranjangContent.revalidate();
+            keranjangContent.repaint();
+
+            hitungTotalKeranjang();
+        });
+
+        // Memasukkan card ke panel keranjang
+        daftarKeranjang.add(card);
+        keranjangContent.add(card);
+
+        keranjangContent.revalidate();
+        keranjangContent.repaint();
+
+        hitungTotalKeranjang();
+    }
+
+    private void hitungTotalKeranjang() {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (cardKeranjang card : daftarKeranjang) {
+            total = total.add(card.getSubtotal());
+        }
+
+        lblTotal.setText(FormatUang.formatRupiah(total));
+    }
+
+    private void hitungSubtotal(int row) {
+
+        try {
+            int jumlah = Integer.parseInt(
+                    modelKeranjang.getValueAt(row, 2).toString()
+            );
+
+            BigDecimal harga = new BigDecimal(
+                    modelKeranjang.getValueAt(row, 3).toString()
+            );
+
+            if (jumlah <= 0) {
+                throw new NumberFormatException();
+            }
+
+            BigDecimal subtotal = harga.multiply(
+                    BigDecimal.valueOf(jumlah)
+            );
+
+            modelKeranjang.setValueAt(subtotal, row, 4);
+
+            hitungTotal();
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,
+                    "Jumlah barang tidak valid!");
+        }
+    }
+
+    private void hitungTotal() {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (int i = 0; i < modelKeranjang.getRowCount(); i++) {
+
+            BigDecimal subtotal = new BigDecimal(
+                    modelKeranjang.getValueAt(i, 4).toString()
+            );
+
+            total = total.add(subtotal);
+        }
+
+        lblTotal.setText(formatRupiah.format(total));
+    }
+
+    public List<cardKeranjang> getDaftarKeranjang() {
+        return daftarKeranjang;
     }
 
     /**
@@ -50,7 +309,7 @@ public class panelTransaksi extends javax.swing.JPanel {
         btnBayar = new javax.swing.JButton();
         jPanel7 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jPanel8 = new javax.swing.JPanel();
+        keranjangContent = new javax.swing.JPanel();
 
         setBackground(new java.awt.Color(252, 249, 255));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -87,7 +346,7 @@ public class panelTransaksi extends javax.swing.JPanel {
 
         jTextField1.setHorizontalAlignment(javax.swing.JTextField.LEFT);
         jTextField1.setToolTipText("");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)));
+        jTextField1.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(231, 189, 187)), javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0)));
         jTextField1.setMinimumSize(new java.awt.Dimension(480, 36));
         jTextField1.setOpaque(true);
         jTextField1.setPreferredSize(new java.awt.Dimension(480, 36));
@@ -100,9 +359,9 @@ public class panelTransaksi extends javax.swing.JPanel {
             .addGroup(panelPencarianLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(panelPencarianLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 539, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(16, Short.MAX_VALUE))
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 572, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         panelPencarianLayout.setVerticalGroup(
             panelPencarianLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -114,7 +373,7 @@ public class panelTransaksi extends javax.swing.JPanel {
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
-        headerPanel.add(panelPencarian, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 40, 571, 90));
+        headerPanel.add(panelPencarian, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 40, 590, 90));
 
         containerDaftarBarang.add(headerPanel, java.awt.BorderLayout.PAGE_START);
 
@@ -185,7 +444,7 @@ public class panelTransaksi extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 164, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 140, Short.MAX_VALUE)
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(17, 17, 17))
         );
@@ -218,6 +477,7 @@ public class panelTransaksi extends javax.swing.JPanel {
         btnBayar.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
         btnBayar.setForeground(new java.awt.Color(255, 255, 255));
         btnBayar.setText("Bayar");
+        btnBayar.addActionListener(this::btnBayarActionPerformed);
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
         jPanel6.setLayout(jPanel6Layout);
@@ -230,7 +490,7 @@ public class panelTransaksi extends javax.swing.JPanel {
                     .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
                         .addComponent(jLabel3)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, Short.MAX_VALUE)
                         .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 337, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
@@ -256,20 +516,9 @@ public class panelTransaksi extends javax.swing.JPanel {
 
         jScrollPane2.setBackground(new java.awt.Color(255, 255, 255));
 
-        jPanel8.setBackground(new java.awt.Color(255, 255, 255));
-
-        javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
-        jPanel8.setLayout(jPanel8Layout);
-        jPanel8Layout.setHorizontalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 475, Short.MAX_VALUE)
-        );
-        jPanel8Layout.setVerticalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 335, Short.MAX_VALUE)
-        );
-
-        jScrollPane2.setViewportView(jPanel8);
+        keranjangContent.setBackground(new java.awt.Color(255, 255, 255));
+        keranjangContent.setLayout(new javax.swing.BoxLayout(keranjangContent, javax.swing.BoxLayout.LINE_AXIS));
+        jScrollPane2.setViewportView(keranjangContent);
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
@@ -291,9 +540,9 @@ public class panelTransaksi extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 573, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.DEFAULT_SIZE, 597, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
-                .addComponent(containerKeranjang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(containerKeranjang, javax.swing.GroupLayout.PREFERRED_SIZE, 455, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -308,6 +557,44 @@ public class panelTransaksi extends javax.swing.JPanel {
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void btnBayarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBayarActionPerformed
+        // TODO add your handling code here:
+        // Memastikan keranjang tidak kosong
+        if (daftarKeranjang.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Keranjang masih kosong!");
+            return;
+        }
+
+        // Menghitung total belanja
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (cardKeranjang card : daftarKeranjang) {
+            total = total.add(card.getSubtotal());
+        }
+        // Membuka dialog pembayaran
+        java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        component.PopupBayar popup
+                = new component.PopupBayar(parent, true, daftarKeranjang);
+
+        popup.setTotalBayar(total);
+        popup.setLocationRelativeTo(null);
+        popup.setVisible(true);
+
+        // Memeriksa hasil pembayaran
+        if (popup.isPembayaranBerhasil()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Pembayaran berhasil!\n"
+                    + "Metode: " + popup.getMetodePembayaran()
+                    + "\nTotal: " + FormatUang.formatRupiah(total)
+                    + "\nDibayar: " + FormatUang.formatRupiah(popup.getUangDibayar())
+                    + "\nKembalian: " + FormatUang.formatRupiah(popup.getKembalian())
+            );
+        }
+
+    }//GEN-LAST:event_btnBayarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -324,11 +611,11 @@ public class panelTransaksi extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
-    private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JTextField jTextField1;
+    private javax.swing.JPanel keranjangContent;
     private javax.swing.JPanel keranjangIsi;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JLabel lblNoTransaksi;

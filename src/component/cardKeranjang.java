@@ -4,17 +4,93 @@
  */
 package component;
 
+import java.math.BigDecimal;
+import config.FormatUang;
+
 /**
  *
  * @author macproi52019
  */
 public class cardKeranjang extends javax.swing.JPanel {
 
+    // 1. Deklarasi variabel tambahan
+    private String kodeBarang;
+    private String namaBarang;
+    private BigDecimal hargaBarang;
+    private int stokBarang;
+
     /**
      * Creates new form cardKeranjang
      */
     public cardKeranjang() {
         initComponents();
+
+        // Mengatur ukuran kartu keranjang
+        setPreferredSize(new java.awt.Dimension(400, 100));
+        setMinimumSize(new java.awt.Dimension(0, 100));
+        setMaximumSize(new java.awt.Dimension(
+                Integer.MAX_VALUE, 100
+        ));
+    }
+
+    // Mengatur data barang
+    public void setDataBarang(String kode, String nama,
+            BigDecimal harga, int stok) {
+
+        this.kodeBarang = kode;
+        this.namaBarang = nama;
+        this.hargaBarang = harga;
+        this.stokBarang = stok;
+
+        lblBarangPesan.setText(nama);
+        spnJumlah.setMinimum(1);
+        spnJumlah.setMaximum(stok);
+        spnJumlah.setValue(1);
+
+        hitungSubtotal();
+    }
+
+// Menghitung subtotal
+    private void hitungSubtotal() {
+        BigDecimal subtotal = hargaBarang.multiply(
+                BigDecimal.valueOf(spnJumlah.getValue())
+        );
+
+        jLabel1.setText(FormatUang.formatRupiah(subtotal));
+    }
+
+// Mengambil data barang
+    public String getKodeBarang() {
+        return kodeBarang;
+    }
+
+    public String getNamaBarang() {
+        return namaBarang;
+    }
+
+    public int getJumlah() {
+        return spnJumlah.getValue();
+    }
+
+    public BigDecimal getHargaBarang() {
+        return hargaBarang;
+    }
+
+    public BigDecimal getSubtotal() {
+        return hargaBarang.multiply(
+                BigDecimal.valueOf(spnJumlah.getValue())
+        );
+    }
+
+// Mengatur aksi perubahan jumlah
+    public void setAksiJumlah(Runnable aksi) {
+        spnJumlah.addPropertyChangeListener("value",
+                e -> aksi.run());
+    }
+
+// Mengatur aksi hapus barang
+    public void setAksiHapus(Runnable aksi) {
+        btnHapusKeranjang.addActionListener(e -> aksi.run());
     }
 
     /**

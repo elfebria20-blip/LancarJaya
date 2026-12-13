@@ -4,8 +4,19 @@
  */
 package component;
 
-import java.awt.Component;
-import view.*;
+import component.cardKeranjang;
+import component.cardStruk;
+import java.util.List;
+import config.FormatUang;
+import java.math.BigDecimal;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.print.PageFormat;
+import java.awt.print.Printable;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.awt.Dimension;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -18,12 +29,40 @@ public class PratinjauStruk extends javax.swing.JDialog {
     /**
      * Creates new form PopupBayar
      */
-    public PratinjauStruk() {
+    public PratinjauStruk(List<cardKeranjang> keranjang) {
         initComponents();
 
-        strukContent.add(new cardStruk());
+        strukContent.removeAll();
+        strukContent.setLayout(new javax.swing.BoxLayout(
+                strukContent, javax.swing.BoxLayout.Y_AXIS));
+
+        for (cardKeranjang item : keranjang) {
+            cardStruk card = new cardStruk();
+
+            card.setDataStruk(
+                    item.getNamaBarang(),
+                    item.getJumlah(),
+                    item.getHargaBarang(),
+                    item.getSubtotal()
+            );
+
+            strukContent.add(card);
+        }
+
         strukContent.revalidate();
         strukContent.repaint();
+    }
+
+    public void setDataPembayaran(
+            BigDecimal total,
+            String metode,
+            BigDecimal dibayar,
+            BigDecimal kembali) {
+
+        stkTotal.setText(FormatUang.formatRupiah(total));
+        stkMetode.setText(metode);
+        stkBayar.setText(FormatUang.formatRupiah(dibayar));
+        stkKembali.setText(FormatUang.formatRupiah(kembali));
     }
 
     /**
@@ -60,6 +99,19 @@ public class PratinjauStruk extends javax.swing.JDialog {
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         strukContent = new javax.swing.JPanel();
+        jPanel10 = new javax.swing.JPanel();
+        jPanel11 = new javax.swing.JPanel();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        stkTotal = new javax.swing.JLabel();
+        jPanel12 = new javax.swing.JPanel();
+        jLabel12 = new javax.swing.JLabel();
+        stkMetode = new javax.swing.JLabel();
+        stkBayar = new javax.swing.JLabel();
+        jLabel15 = new javax.swing.JLabel();
+        stkKembali = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setBounds(new java.awt.Rectangle(0, 0, 450, 575));
@@ -102,28 +154,28 @@ public class PratinjauStruk extends javax.swing.JDialog {
         jPanel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15));
         jPanel2.setLayout(new java.awt.BorderLayout());
 
+        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 13, 15, 13));
-        jPanel6.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         jPanel6.setMinimumSize(new java.awt.Dimension(346, 81));
         jPanel6.setPreferredSize(new java.awt.Dimension(346, 81));
         jPanel6.setLayout(new java.awt.BorderLayout());
 
-        jPanel8.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         jPanel8.setMinimumSize(new java.awt.Dimension(162, 26));
         jPanel8.setOpaque(false);
         jPanel8.setPreferredSize(new java.awt.Dimension(162, 26));
-        jPanel8.setLayout(new java.awt.GridLayout());
+        jPanel8.setLayout(new java.awt.GridLayout(1, 0));
 
         btnTutup.setBackground(new java.awt.Color(251, 248, 255));
         btnTutup.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnTutup.setText("Tutup");
+        btnTutup.addActionListener(this::btnTutupActionPerformed);
         jPanel8.add(btnTutup);
 
         btnCetak.setBackground(new java.awt.Color(0, 102, 102));
         btnCetak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnCetak.setForeground(new java.awt.Color(255, 255, 255));
         btnCetak.setText("Cetak");
-        btnCetak.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
+        btnCetak.addActionListener(this::btnCetakActionPerformed);
         jPanel8.add(btnCetak);
 
         jPanel6.add(jPanel8, java.awt.BorderLayout.CENTER);
@@ -131,7 +183,6 @@ public class PratinjauStruk extends javax.swing.JDialog {
         jPanel2.add(jPanel6, java.awt.BorderLayout.PAGE_END);
 
         jPanel7.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(231, 189, 187)));
-        jPanel7.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         jPanel7.setMinimumSize(new java.awt.Dimension(14, 6));
         jPanel7.setPreferredSize(new java.awt.Dimension(345, 539));
         jPanel7.setLayout(new java.awt.CardLayout());
@@ -142,18 +193,15 @@ public class PratinjauStruk extends javax.swing.JDialog {
 
         printStruk.setBackground(new java.awt.Color(255, 255, 255));
         printStruk.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
-        printStruk.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         printStruk.setMinimumSize(new java.awt.Dimension(350, 110));
         printStruk.setPreferredSize(new java.awt.Dimension(350, 660));
         printStruk.setLayout(new java.awt.BorderLayout());
 
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel4.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         jPanel4.setPreferredSize(new java.awt.Dimension(298, 195));
 
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/logo/logo_struk_lancar_jaya_90x90.png"))); // NOI18N
-        jLabel2.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
 
         lblNama.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 20)); // NOI18N
         lblNama.setForeground(new java.awt.Color(0, 102, 102));
@@ -193,9 +241,10 @@ public class PratinjauStruk extends javax.swing.JDialog {
         printStruk.add(jPanel4, java.awt.BorderLayout.PAGE_START);
 
         jPanel5.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel5.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
         jPanel5.setPreferredSize(new java.awt.Dimension(302, 433));
         jPanel5.setLayout(new java.awt.BorderLayout());
+
+        jPanel9.setBackground(new java.awt.Color(255, 255, 255));
 
         jLabel3.setForeground(new java.awt.Color(153, 153, 153));
         jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -249,8 +298,136 @@ public class PratinjauStruk extends javax.swing.JDialog {
 
         jPanel5.add(jPanel9, java.awt.BorderLayout.PAGE_START);
 
+        strukContent.setBackground(new java.awt.Color(255, 255, 255));
         strukContent.setLayout(new javax.swing.BoxLayout(strukContent, javax.swing.BoxLayout.LINE_AXIS));
         jPanel5.add(strukContent, java.awt.BorderLayout.CENTER);
+
+        jPanel10.setBackground(new java.awt.Color(255, 255, 255));
+
+        jPanel11.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel11.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
+
+        jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel9.setText("---------------------------------------------------------------------");
+
+        jLabel10.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
+        jLabel10.setText("Total");
+
+        stkTotal.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
+        stkTotal.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        stkTotal.setText("Rp.16000");
+
+        javax.swing.GroupLayout jPanel11Layout = new javax.swing.GroupLayout(jPanel11);
+        jPanel11.setLayout(jPanel11Layout);
+        jPanel11Layout.setHorizontalGroup(
+            jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(jPanel11Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(stkTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        jPanel11Layout.setVerticalGroup(
+            jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel11Layout.createSequentialGroup()
+                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 9, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel10)
+                    .addComponent(stkTotal))
+                .addGap(0, 10, Short.MAX_VALUE))
+        );
+
+        jPanel12.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel12.setText("---------------------------------------------------------------------");
+
+        stkMetode.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        stkMetode.setText("Tunai");
+
+        stkBayar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        stkBayar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        stkBayar.setText("Rp.20000");
+
+        jLabel15.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        jLabel15.setText("Kembali");
+
+        stkKembali.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        stkKembali.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        stkKembali.setText("Rp.4000");
+
+        jLabel17.setText("---------------------------------------------------------------------");
+
+        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
+        jPanel12.setLayout(jPanel12Layout);
+        jPanel12Layout.setHorizontalGroup(
+            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(jPanel12Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel12Layout.createSequentialGroup()
+                        .addComponent(jLabel15, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(270, 270, 270))
+                    .addGroup(jPanel12Layout.createSequentialGroup()
+                        .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel12Layout.createSequentialGroup()
+                                .addComponent(stkMetode, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(stkBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel12Layout.createSequentialGroup()
+                                .addGap(153, 153, 153)
+                                .addComponent(stkKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addContainerGap())
+                    .addComponent(jLabel17, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
+        jPanel12Layout.setVerticalGroup(
+            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel12Layout.createSequentialGroup()
+                .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 9, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel12Layout.createSequentialGroup()
+                        .addComponent(stkMetode)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel15))
+                    .addGroup(jPanel12Layout.createSequentialGroup()
+                        .addComponent(stkBayar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(stkKembali)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel17, javax.swing.GroupLayout.PREFERRED_SIZE, 9, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 9, Short.MAX_VALUE))
+        );
+
+        jLabel11.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel11.setText("Terima Kasih Telah Berbelanja!");
+
+        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
+        jPanel10.setLayout(jPanel10Layout);
+        jPanel10Layout.setHorizontalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel11, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel12, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jLabel11, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        jPanel10Layout.setVerticalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel10Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel11)
+                .addContainerGap(18, Short.MAX_VALUE))
+        );
+
+        jPanel5.add(jPanel10, java.awt.BorderLayout.PAGE_END);
 
         printStruk.add(jPanel5, java.awt.BorderLayout.CENTER);
 
@@ -269,6 +446,85 @@ public class PratinjauStruk extends javax.swing.JDialog {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTutupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTutupActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnTutupActionPerformed
+
+    private void btnCetakActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakActionPerformed
+        // TODO add your handling code here:
+
+    PrinterJob printerJob = PrinterJob.getPrinterJob();
+
+    printerJob.setJobName("Struk Toko Lancar Jaya");
+
+    printerJob.setPrintable(new Printable() {
+
+        @Override
+        public int print(Graphics graphics, PageFormat pageFormat,
+                int pageIndex) throws PrinterException {
+
+            // Struk hanya dicetak dalam satu halaman
+            if (pageIndex > 0) {
+                return NO_SUCH_PAGE;
+            }
+
+            Graphics2D g2d = (Graphics2D) graphics.create();
+
+            try {
+                // Mengatur posisi awal cetak
+                g2d.translate(
+                        pageFormat.getImageableX(),
+                        pageFormat.getImageableY()
+                );
+
+                // Mengambil ukuran struk
+                Dimension ukuran = printStruk.getPreferredSize();
+
+                double lebar = ukuran.width;
+                double tinggi = ukuran.height;
+
+                // Menghitung skala agar struk muat di kertas
+                double skalaX = pageFormat.getImageableWidth() / lebar;
+                double skalaY = pageFormat.getImageableHeight() / tinggi;
+
+                double skala = Math.min(skalaX, skalaY);
+
+                g2d.scale(skala, skala);
+
+                // Mencetak tampilan struk
+                printStruk.setSize(ukuran);
+                printStruk.doLayout();
+                printStruk.printAll(g2d);
+
+            } finally {
+                g2d.dispose();
+            }
+
+            return PAGE_EXISTS;
+        }
+    });
+
+    // Menampilkan pilihan printer
+    if (printerJob.printDialog()) {
+
+        try {
+            printerJob.print();
+
+            JOptionPane.showMessageDialog(this,
+                    "Struk berhasil dicetak!");
+
+        } catch (PrinterException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Gagal mencetak struk: " + e.getMessage(),
+                    "Kesalahan Cetak",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    }//GEN-LAST:event_btnCetakActionPerformed
 
     /**
      * @param args the command line arguments
@@ -295,7 +551,9 @@ public class PratinjauStruk extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                PratinjauStruk dialog = new PratinjauStruk();
+                PratinjauStruk dialog = new PratinjauStruk(
+                        new java.util.ArrayList<cardKeranjang>()
+                );
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
@@ -311,6 +569,11 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private javax.swing.JButton btnCetak;
     private javax.swing.JButton btnTutup;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -318,7 +581,11 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel10;
+    private javax.swing.JPanel jPanel11;
+    private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
@@ -332,6 +599,10 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private javax.swing.JLabel lblNama;
     private javax.swing.JPanel popupStruk;
     private javax.swing.JPanel printStruk;
+    private javax.swing.JLabel stkBayar;
+    private javax.swing.JLabel stkKembali;
+    private javax.swing.JLabel stkMetode;
+    private javax.swing.JLabel stkTotal;
     private javax.swing.JPanel strukContent;
     // End of variables declaration//GEN-END:variables
 }

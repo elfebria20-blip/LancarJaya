@@ -4,6 +4,9 @@
  */
 package component;
 
+import java.math.BigDecimal;
+import config.FormatUang;
+
 /**
  *
  * @author macproi52019
@@ -15,6 +18,14 @@ public class cardStruk extends javax.swing.JPanel {
      */
     public cardStruk() {
         initComponents();
+    }
+
+    public void setDataStruk(String nama, int jumlah,
+            BigDecimal harga, BigDecimal subtotal) {
+
+        lblBarang.setText(nama);
+        lblQty.setText(jumlah + " x " + FormatUang.formatRupiah(harga));
+        lblTotal.setText(FormatUang.formatRupiah(subtotal));
     }
 
     /**

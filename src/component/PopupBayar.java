@@ -4,22 +4,177 @@
  */
 package component;
 
-import view.*;
+import java.math.BigDecimal;
+import javax.swing.ButtonGroup;
+import javax.swing.JOptionPane;
+import config.FormatUang;
 
 /**
  *
  * @author macproi52019
  */
 public class PopupBayar extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PopupBayar.class.getName());
+
+    private BigDecimal totalBayar = BigDecimal.ZERO;
+    private BigDecimal uangDibayar = BigDecimal.ZERO;
+    private BigDecimal kembalian = BigDecimal.ZERO;
+
+    private String metodePembayaran = "Tunai";
+    private boolean pembayaranBerhasil = false;
+
+    private java.util.List<cardKeranjang> daftarKeranjang;
 
     /**
      * Creates new form PopupBayar
      */
-    public PopupBayar(java.awt.Frame parent, boolean modal) {
+    public PopupBayar(java.awt.Frame parent, boolean modal,
+            java.util.List<cardKeranjang> keranjang) {
         super(parent, modal);
         initComponents();
+        this.daftarKeranjang = keranjang;
+        aturPembayaran();
+    }
+
+    // Mengatur total belanja yang harus dibayar
+    public void setTotalBayar(BigDecimal total) {
+        totalBayar = total;
+
+        // Menampilkan total belanja
+        jLabel3.setText(FormatUang.formatRupiah(totalBayar));
+
+        // Mengosongkan jumlah pembayaran
+        txtNominal.setText("");
+
+        // Mengatur kembalian awal
+        kembalian = BigDecimal.ZERO;
+        lblKembalian.setText(FormatUang.formatRupiah(kembalian));
+    }
+
+// Mengambil hasil pembayaran
+    public boolean isPembayaranBerhasil() {
+        return pembayaranBerhasil;
+    }
+
+    public BigDecimal getUangDibayar() {
+        return uangDibayar;
+    }
+
+    public BigDecimal getKembalian() {
+        return kembalian;
+    }
+
+    public String getMetodePembayaran() {
+        return metodePembayaran;
+    }
+
+// Menghitung kembalian
+    private void hitungKembalian() {
+        try {
+            String nominal = txtNominal.getText().replaceAll("[^0-9]", "");
+
+            BigDecimal bayar = nominal.isEmpty()
+                    ? BigDecimal.ZERO : new BigDecimal(nominal);
+
+            BigDecimal hasil = bayar.subtract(totalBayar);
+
+            lblKembalian.setText(
+                    FormatUang.formatRupiah(hasil.max(BigDecimal.ZERO))
+            );
+
+        } catch (Exception e) {
+            lblKembalian.setText(FormatUang.formatRupiah(BigDecimal.ZERO));
+        }
+    }
+
+    private void aturPembayaran() {
+
+        // Membuat pilihan Tunai dan QRIS hanya bisa dipilih satu
+        ButtonGroup grupPembayaran = new ButtonGroup();
+        grupPembayaran.add(btnTunai);
+        grupPembayaran.add(btnQris);
+
+        btnTunai.setSelected(true);
+
+        // Pilihan pembayaran Tunai
+        btnTunai.addActionListener(e -> {
+            metodePembayaran = "Tunai";
+            txtNominal.setEnabled(true);
+            txtNominal.setText(totalBayar.toPlainString());
+            hitungKembalian();
+        });
+
+        // Pilihan pembayaran QRIS
+        btnQris.addActionListener(e -> {
+            metodePembayaran = "QRIS";
+            txtNominal.setText(totalBayar.toPlainString());
+            txtNominal.setEnabled(false);
+            hitungKembalian();
+        });
+
+        // Menghitung kembalian ketika nominal diubah
+        txtNominal.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                hitungKembalian();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                hitungKembalian();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                hitungKembalian();
+            }
+        });
+    }
+
+    private void prosesPembayaran() {
+
+        try {
+            if (metodePembayaran.equals("QRIS")) {
+                uangDibayar = totalBayar;
+            } else {
+                String nominal = txtNominal.getText().replaceAll("[^0-9]", "");
+
+                if (nominal.isEmpty()) {
+                    throw new NumberFormatException();
+                }
+
+                uangDibayar = new BigDecimal(nominal);
+            }
+
+            if (uangDibayar.compareTo(totalBayar) < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Uang pembayaran masih kurang!");
+                return;
+            }
+
+            kembalian = uangDibayar.subtract(totalBayar);
+            pembayaranBerhasil = true;
+
+            PratinjauStruk preview = new PratinjauStruk(daftarKeranjang);
+
+            preview.setDataPembayaran(
+                    totalBayar,
+                    metodePembayaran,
+                    uangDibayar,
+                    kembalian
+            );
+
+            preview.setLocationRelativeTo(null);
+            preview.setVisible(true);
+
+            dispose();
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Masukkan nominal pembayaran yang valid!");
+        }
     }
 
     /**
@@ -257,9 +412,11 @@ public class PopupBayar extends javax.swing.JDialog {
         btnProses.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnProses.setForeground(new java.awt.Color(255, 255, 255));
         btnProses.setText("Proses & Cetak Struk");
+        btnProses.addActionListener(this::btnProsesActionPerformed);
 
         btnBatal.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
         btnBatal.setText("Batal");
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
@@ -307,6 +464,16 @@ public class PopupBayar extends javax.swing.JDialog {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnProsesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProsesActionPerformed
+        // TODO add your handling code here:
+        prosesPembayaran();
+    }//GEN-LAST:event_btnProsesActionPerformed
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -332,7 +499,10 @@ public class PopupBayar extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                PopupBayar dialog = new PopupBayar(new javax.swing.JFrame(), true);
+                PopupBayar dialog = new PopupBayar(
+                        new javax.swing.JFrame(), true,
+                        new java.util.ArrayList<cardKeranjang>()
+                );
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
