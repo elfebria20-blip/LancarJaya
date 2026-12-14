@@ -17,6 +17,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
+import javax.swing.UIManager;
 
 /**
  *
@@ -29,28 +30,28 @@ public class FrameLogin extends javax.swing.JFrame {
     /**
      * Creates new form FrameLogin
      */
-   public FrameLogin() {
-    initComponents();
+    public FrameLogin() {
+        initComponents();
 
-    setSize(1308, 750);
-    setLocationRelativeTo(null);
+        setSize(1308, 750);
+        setLocationRelativeTo(null);
 
-    tPassword.setText("");
-   
-}
-   
-   private void panelRounded(JPanel panel) {
-    panel.setOpaque(true);
-    panel.setBackground(Color.WHITE);
+        tPassword.setText("");
 
-    panel.setBorder(
-        javax.swing.BorderFactory.createLineBorder(
-            new Color(204, 204, 204),
-            1,
-            true
-        )
-    );
-}
+    }
+
+    private void panelRounded(JPanel panel) {
+        panel.setOpaque(true);
+        panel.setBackground(Color.WHITE);
+
+        panel.setBorder(
+                javax.swing.BorderFactory.createLineBorder(
+                        new Color(204, 204, 204),
+                        1,
+                        true
+                )
+        );
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -315,74 +316,54 @@ public class FrameLogin extends javax.swing.JFrame {
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
-        modelPengguna pengguna = new modelPengguna ();
-        pengguna.setUsername(tUsername.getText());
-        pengguna.setPassword(new String(tPassword.getPassword()));
         
-        modelPengguna userLogin = pengguna.login();
-            if (userLogin != null) {
-                new FrameMain().setVisible(true);
-                dispose();
-            } else {
-                JOptionPane.showMessageDialog(null,
-                        "Maaf Username atau password salah",
-                        "Login gagal",
-                        JOptionPane.WARNING_MESSAGE);
-            }
-    
+    modelPengguna pengguna = new modelPengguna();
+
+    pengguna.setUsername(tUsername.getText().trim());
+    pengguna.setPassword(new String(tPassword.getPassword()));
+
+    boolean berhasil = pengguna.login();
+
+    if (berhasil) {
+        new FrameMain().setVisible(true);
+        dispose();
+    } else {
+        JOptionPane.showMessageDialog(
+                this,
+                "Username atau Password Salah"
+        );
+    }
+
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void btnMataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMataActionPerformed
         // TODO add your handling code here:
-         // TODO add your handling code here:
-        if (btnMata.isSelected()){
-            tPassword.setEchoChar((char)0);
-        }else {
+        // TODO add your handling code here:
+        if (btnMata.isSelected()) {
+            tPassword.setEchoChar((char) 0);
+        } else {
             tPassword.setEchoChar('\u2022');
         }
-    
+
     }//GEN-LAST:event_btnMataActionPerformed
 
     private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
         // TODO add your handling code here:
-        modelPengguna pengguna = new modelPengguna();
-        // pastikan username dan password sudah di-set ke objek pengguna di atas
-
-        modelPengguna userLogin = pengguna.login();
-        if (userLogin != null) {
-            new FrameMain().setVisible(true);
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(null,
-                    "Maaf username atau password salah",
-                    "Login gagal", JOptionPane.WARNING_MESSAGE);
-        }
+        btnLoginActionPerformed(evt);
     }//GEN-LAST:event_tPasswordActionPerformed
 
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FrameLogin().setVisible(true));
+    public static void main(String[] args) {
+    try {
+        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    java.awt.EventQueue.invokeLater(() -> new view.FrameLogin().setVisible(true));
+}
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnLogin;

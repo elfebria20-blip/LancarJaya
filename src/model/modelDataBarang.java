@@ -9,65 +9,66 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  *
  * @author macproi52019
  */
 public class modelDataBarang {
-    private String kodeBarang, kodeKategori, namaKategori, namaBarang, satuan;
-    private double hargaBeli, hargaJual;
-    private int stok, stokMinimum;
+    private String kode_barang;
+    private String nama_barang;
+    private String kategori;
+    private String satuan;
+    private BigDecimal harga_beli;
+    private BigDecimal harga_jual;
+    private int stok;
+    private int stok_minimum;
 
     public modelDataBarang() {
     }
 
-    public modelDataBarang(String kodeBarang, String kodeKategori, String namaKategori,
-                           String namaBarang, String satuan, double hargaBeli,
-                           double hargaJual, int stok, int stokMinimum) {
-        this.kodeBarang = kodeBarang;
-        this.kodeKategori = kodeKategori;
-        this.namaKategori = namaKategori;
-        this.namaBarang = namaBarang;
+    public modelDataBarang(String kode_barang, String nama_barang,
+            String kategori, String satuan, BigDecimal harga_beli,
+            BigDecimal harga_jual, int stok, int stok_minimum) {
+
+        this.kode_barang = kode_barang;
+        this.nama_barang = nama_barang;
+        this.kategori = kategori;
         this.satuan = satuan;
-        this.hargaBeli = hargaBeli;
-        this.hargaJual = hargaJual;
+        this.harga_beli = harga_beli;
+        this.harga_jual = harga_jual;
         this.stok = stok;
-        this.stokMinimum = stokMinimum;
+        this.stok_minimum = stok_minimum;
     }
 
-    public String getKodeBarang() {
-        return kodeBarang;
+    // GETTER DAN SETTER
+
+    public String getKode_barang() {
+        return kode_barang;
     }
 
-    public void setKodeBarang(String kodeBarang) {
-        this.kodeBarang = kodeBarang;
+    public void setKode_barang(String kode_barang) {
+        this.kode_barang = kode_barang;
     }
 
-    public String getKodeKategori() {
-        return kodeKategori;
+    public String getNama_barang() {
+        return nama_barang;
     }
 
-    public void setKodeKategori(String kodeKategori) {
-        this.kodeKategori = kodeKategori;
+    public void setNama_barang(String nama_barang) {
+        this.nama_barang = nama_barang;
     }
 
-    public String getNamaKategori() {
-        return namaKategori;
+    public String getKategori() {
+        return kategori;
     }
 
-    public void setNamaKategori(String namaKategori) {
-        this.namaKategori = namaKategori;
-    }
-
-    public String getNamaBarang() {
-        return namaBarang;
-    }
-
-    public void setNamaBarang(String namaBarang) {
-        this.namaBarang = namaBarang;
+    public void setKategori(String kategori) {
+        this.kategori = kategori;
     }
 
     public String getSatuan() {
@@ -78,20 +79,20 @@ public class modelDataBarang {
         this.satuan = satuan;
     }
 
-    public double getHargaBeli() {
-        return hargaBeli;
+    public BigDecimal getHarga_beli() {
+        return harga_beli;
     }
 
-    public void setHargaBeli(double hargaBeli) {
-        this.hargaBeli = hargaBeli;
+    public void setHarga_beli(BigDecimal harga_beli) {
+        this.harga_beli = harga_beli;
     }
 
-    public double getHargaJual() {
-        return hargaJual;
+    public BigDecimal getHarga_jual() {
+        return harga_jual;
     }
 
-    public void setHargaJual(double hargaJual) {
-        this.hargaJual = hargaJual;
+    public void setHarga_jual(BigDecimal harga_jual) {
+        this.harga_jual = harga_jual;
     }
 
     public int getStok() {
@@ -102,139 +103,251 @@ public class modelDataBarang {
         this.stok = stok;
     }
 
-    public int getStokMinimum() {
-        return stokMinimum;
+    public int getStok_minimum() {
+        return stok_minimum;
     }
 
-    public void setStokMinimum(int stokMinimum) {
-        this.stokMinimum = stokMinimum;
+    public void setStok_minimum(int stok_minimum) {
+        this.stok_minimum = stok_minimum;
     }
 
-    public List<modelDataBarang> getAllBarang() {
-        List<modelDataBarang> list = new ArrayList<>();
-        String sql = "SELECT b.kode_barang, b.kode_kategori, k.nama_kategori, "
-                   + "b.nama_barang, b.satuan, b.harga_beli, b.harga_jual, b.stok, b.stok_minimum "
-                   + "FROM barang b "
-                   + "LEFT JOIN kategori k ON b.kode_kategori = k.kode_kategori "
-                   + "ORDER BY b.kode_barang ASC";
+    // TAMBAH BARANG
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+    public boolean tambah() {
 
-            while (rs.next()) {
-                list.add(new modelDataBarang(
-                    rs.getString("kode_barang"),
-                    rs.getString("kode_kategori"),
-                    rs.getString("nama_kategori"),
-                    rs.getString("nama_barang"),
-                    rs.getString("satuan"),
-                    rs.getDouble("harga_beli"),
-                    rs.getDouble("harga_jual"),
-                    rs.getInt("stok"),
-                    rs.getInt("stok_minimum")
-                ));
+        String sql = "INSERT INTO barang "
+                + "(kode_barang, nama_barang, kode_kategori, satuan, "
+                + "harga_beli, harga_jual, stok, stok_minimum) "
+                + "SELECT ?, ?, kode_kategori, ?, ?, ?, ?, ? "
+                + "FROM kategori WHERE nama_kategori = ?";
+
+        try (Connection conn = koneksi.getConnection()) {
+
+            if (conn == null) {
+                return false;
             }
-        } catch (SQLException e) {
-            System.err.println("Gagal mengambil data barang: " + e.getMessage());
-        }
-        return list;
-    }
 
-    public List<modelDataBarang> cariBarang(String keyword) {
-        List<modelDataBarang> list = new ArrayList<>();
-        String sql = "SELECT b.kode_barang, b.kode_kategori, k.nama_kategori, "
-                   + "b.nama_barang, b.satuan, b.harga_beli, b.harga_jual, b.stok, b.stok_minimum "
-                   + "FROM barang b "
-                   + "LEFT JOIN kategori k ON b.kode_kategori = k.kode_kategori "
-                   + "WHERE b.kode_barang LIKE ? OR b.nama_barang LIKE ? "
-                   + "ORDER BY b.kode_barang ASC";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, kode_barang);
+                ps.setString(2, nama_barang);
+                ps.setString(3, satuan);
+                ps.setBigDecimal(4, harga_beli);
+                ps.setBigDecimal(5, harga_jual);
+                ps.setInt(6, stok);
+                ps.setInt(7, stok_minimum);
+                ps.setString(8, kategori);
 
-            String pattern = "%" + keyword + "%";
-            ps.setString(1, pattern);
-            ps.setString(2, pattern);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(new modelDataBarang(
-                        rs.getString("kode_barang"),
-                        rs.getString("kode_kategori"),
-                        rs.getString("nama_kategori"),
-                        rs.getString("nama_barang"),
-                        rs.getString("satuan"),
-                        rs.getDouble("harga_beli"),
-                        rs.getDouble("harga_jual"),
-                        rs.getInt("stok"),
-                        rs.getInt("stok_minimum")
-                    ));
-                }
+                return ps.executeUpdate() > 0;
             }
+
         } catch (SQLException e) {
-            System.err.println("Gagal mencari data barang: " + e.getMessage());
-        }
-        return list;
-    }
-
-    public boolean tambahBarang(modelDataBarang b) {
-        String sql = "INSERT INTO barang (kode_barang, kode_kategori, nama_barang, satuan, harga_beli, harga_jual, stok, stok_minimum) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, b.getKodeBarang());
-            ps.setString(2, b.getKodeKategori());
-            ps.setString(3, b.getNamaBarang());
-            ps.setString(4, b.getSatuan());
-            ps.setDouble(5, b.getHargaBeli());
-            ps.setDouble(6, b.getHargaJual());
-            ps.setInt(7, b.getStok());
-            ps.setInt(8, b.getStokMinimum());
-
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Gagal menambah barang: " + e.getMessage());
+            System.out.println("Gagal menambah barang: " + e.getMessage());
             return false;
         }
     }
 
-    public boolean updateBarang(modelDataBarang b) {
-        String sql = "UPDATE barang SET kode_kategori = ?, nama_barang = ?, satuan = ?, "
-                   + "harga_beli = ?, harga_jual = ?, stok = ?, stok_minimum = ? WHERE kode_barang = ?";
+    // UBAH BARANG
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    public boolean ubah() {
+    String sql = "UPDATE barang SET "
+            + "nama_barang = ?, "
+            + "kode_kategori = (SELECT kode_kategori FROM kategori "
+            + "WHERE nama_kategori = ?), "
+            + "satuan = ?, "
+            + "harga_beli = ?, "
+            + "harga_jual = ?, "
+            + "stok_minimum = ? "
+            + "WHERE kode_barang = ?";
 
-            ps.setString(1, b.getKodeKategori());
-            ps.setString(2, b.getNamaBarang());
-            ps.setString(3, b.getSatuan());
-            ps.setDouble(4, b.getHargaBeli());
-            ps.setDouble(5, b.getHargaJual());
-            ps.setInt(6, b.getStok());
-            ps.setInt(7, b.getStokMinimum());
-            ps.setString(8, b.getKodeBarang());
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement pst = conn.prepareStatement(sql)) {
 
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Gagal mengubah data barang: " + e.getMessage());
-            return false;
-        }
+        pst.setString(1, nama_barang);
+        pst.setString(2, kategori);
+        pst.setString(3, satuan);
+        pst.setBigDecimal(4, harga_beli);
+        pst.setBigDecimal(5, harga_jual);
+        pst.setInt(6, stok_minimum);
+        pst.setString(7, kode_barang);
+
+        return pst.executeUpdate() > 0;
+
+    } catch (SQLException e) {
+        System.out.println("Gagal mengubah data barang: " + e.getMessage());
+        return false;
     }
+}
+    // HAPUS BARANG
 
-    public boolean hapusBarang(String kodeBarang) {
+    public boolean hapus() {
+
         String sql = "DELETE FROM barang WHERE kode_barang = ?";
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection()) {
 
-            ps.setString(1, kodeBarang);
-            return ps.executeUpdate() > 0;
+            if (conn == null) {
+                return false;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, kode_barang);
+
+                return ps.executeUpdate() > 0;
+            }
+
         } catch (SQLException e) {
-            System.err.println("Gagal menghapus barang: " + e.getMessage());
+            System.out.println("Gagal menghapus barang: " + e.getMessage());
             return false;
         }
     }
+
+    // TAMPIL SEMUA BARANG
+
+    public List<modelDataBarang> tampilSemua() {
+
+        List<modelDataBarang> daftar = new ArrayList<>();
+
+        String sql = "SELECT b.*, k.nama_kategori "
+                + "FROM barang b "
+                + "JOIN kategori k ON b.kode_kategori = k.kode_kategori "
+                + "ORDER BY b.nama_barang ASC";
+
+        try (Connection conn = koneksi.getConnection()) {
+
+            if (conn == null) {
+                return daftar;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    modelDataBarang barang = new modelDataBarang(
+                            rs.getString("kode_barang"),
+                            rs.getString("nama_barang"),
+                            rs.getString("nama_kategori"),
+                            rs.getString("satuan"),
+                            rs.getBigDecimal("harga_beli"),
+                            rs.getBigDecimal("harga_jual"),
+                            rs.getInt("stok"),
+                            rs.getInt("stok_minimum")
+                    );
+
+                    daftar.add(barang);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan barang: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    // CARI BARANG
+
+    public List<modelDataBarang> cari(String keyword) {
+
+        List<modelDataBarang> daftar = new ArrayList<>();
+
+        String sql = "SELECT b.*, k.nama_kategori "
+                + "FROM barang b "
+                + "JOIN kategori k ON b.kode_kategori = k.kode_kategori "
+                + "WHERE b.kode_barang LIKE ? "
+                + "OR b.nama_barang LIKE ? "
+                + "ORDER BY b.nama_barang ASC";
+
+        try (Connection conn = koneksi.getConnection()) {
+
+            if (conn == null) {
+                return daftar;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, "%" + keyword + "%");
+                ps.setString(2, "%" + keyword + "%");
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    while (rs.next()) {
+
+                        modelDataBarang barang = new modelDataBarang(
+                                rs.getString("kode_barang"),
+                                rs.getString("nama_barang"),
+                                rs.getString("nama_kategori"),
+                                rs.getString("satuan"),
+                                rs.getBigDecimal("harga_beli"),
+                                rs.getBigDecimal("harga_jual"),
+                                rs.getInt("stok"),
+                                rs.getInt("stok_minimum")
+                        );
+
+                        daftar.add(barang);
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mencari barang: " + e.getMessage());
+        }
+
+        return daftar;
+    }
     
+    public List<String> tampilKategori() {
+    List<String> daftarKategori = new ArrayList<>();
+
+    String sql = "SELECT nama_kategori FROM kategori ORDER BY nama_kategori ASC";
+
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        while (rs.next()) {
+            daftarKategori.add(rs.getString("nama_kategori"));
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+
+    return daftarKategori;
+}
+    
+    public modelDataBarang cariByKode(String kode) {
+    String sql = "SELECT b.*, k.nama_kategori "
+            + "FROM barang b "
+            + "JOIN kategori k ON b.kode_kategori = k.kode_kategori "
+            + "WHERE b.kode_barang = ?";
+
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, kode);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return new modelDataBarang(
+                        rs.getString("kode_barang"),
+                        rs.getString("nama_barang"),
+                        rs.getString("nama_kategori"),
+                        rs.getString("satuan"),
+                        rs.getBigDecimal("harga_beli"),
+                        rs.getBigDecimal("harga_jual"),
+                        rs.getInt("stok"),
+                        rs.getInt("stok_minimum")
+                );
+            }
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Gagal mencari barang: " + e.getMessage());
+    }
+
+    return null;
+}
+}

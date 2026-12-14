@@ -107,13 +107,14 @@ public class panelTransaksi extends javax.swing.JPanel {
         modelBarang.setRowCount(0);
 
         List<modelDataBarang> daftar = modelCariBarang.cari("");
+
         for (modelDataBarang barang : daftar) {
             modelBarang.addRow(new Object[]{
-                barang.getKodeBarang(),
-                barang.getNamaBarang(),
-                barang.getNamaKategori() != null ? barang.getNamaKategori() : barang.getKodeKategori(),
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKategori(),
                 barang.getStok(),
-                BigDecimal.valueOf(barang.getHargaJual())
+                barang.getHarga_jual()
             });
         }
     }
@@ -144,14 +145,16 @@ public class panelTransaksi extends javax.swing.JPanel {
     private void cariBarang() {
         modelBarang.setRowCount(0);
 
-        List<modelDataBarang> daftar = modelCariBarang.cari(jTextField1.getText());
+        List<modelDataBarang> daftar
+                = modelCariBarang.cari(jTextField1.getText().trim());
+
         for (modelDataBarang barang : daftar) {
             modelBarang.addRow(new Object[]{
-                barang.getKodeBarang(),
-                barang.getNamaBarang(),
-                barang.getNamaKategori() != null ? barang.getNamaKategori() : barang.getKodeKategori(),
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKategori(),
                 barang.getStok(),
-                BigDecimal.valueOf(barang.getHargaJual())
+                barang.getHarga_jual()
             });
         }
     }

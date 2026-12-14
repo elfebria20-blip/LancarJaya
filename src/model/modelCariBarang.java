@@ -39,12 +39,11 @@ public class modelCariBarang {
                     while (rs.next()) {
                         daftarBarang.add(new modelDataBarang(
                                 rs.getString("kode_barang"),
-                                rs.getString("kode_kategori"),
-                                rs.getString("nama_kategori"),
                                 rs.getString("nama_barang"),
+                                rs.getString("nama_kategori"),
                                 rs.getString("satuan"),
-                                rs.getDouble("harga_beli"),
-                                rs.getDouble("harga_jual"),
+                                rs.getBigDecimal("harga_beli"),
+                                rs.getBigDecimal("harga_jual"),
                                 rs.getInt("stok"),
                                 rs.getInt("stok_minimum")
                         ));

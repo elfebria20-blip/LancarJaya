@@ -11,6 +11,7 @@ import java.util.List;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+
 /**
  *
  * @author macproi52019
@@ -20,72 +21,71 @@ public class panelCariBarang extends javax.swing.JPanel {
     /**
      * Creates new form PanelTransaksi
      */
-  
-public panelCariBarang() {
-    initComponents();
+    public panelCariBarang() {
+        initComponents();
 
-    aturTabel();
+        aturTabel();
 
-    tCariBarang.setText("");
+        tCariBarang.setText("");
 
-    pencarianOtomatis();
+        pencarianOtomatis();
 
-    tampilkanBarang("");
-}
+        tampilkanBarang("");
+    }
 
 // METHOD MENGATUR TABEL
-private void aturTabel() {
+    private void aturTabel() {
 
-    DefaultTableModel model = new DefaultTableModel();
+        DefaultTableModel model = new DefaultTableModel();
 
-    model.addColumn("Kode");
-    model.addColumn("Nama Barang");
-    model.addColumn("Kategori");
-    model.addColumn("Harga");
-    model.addColumn("Stok");
-    model.addColumn("Status");
+        model.addColumn("Kode");
+        model.addColumn("Nama Barang");
+        model.addColumn("Kategori");
+        model.addColumn("Harga");
+        model.addColumn("Stok");
+        model.addColumn("Status");
 
-    tblBarang.setModel(model);
-    tblBarang.setRowHeight(30);
-}
+        tblBarang.setModel(model);
+        tblBarang.setRowHeight(30);
+    }
 
 // METHOD MENAMPILKAN DATA BARANG
-private void tampilkanBarang(String keyword) {
+    private void tampilkanBarang(String keyword) {
 
-    DefaultTableModel model =
-            (DefaultTableModel) tblBarang.getModel();
+        DefaultTableModel model
+                = (DefaultTableModel) tblBarang.getModel();
 
-    model.setRowCount(0);
+        model.setRowCount(0);
 
-    List<modelDataBarang> daftarBarang =
-            modelCariBarang.cari(keyword);
+        List<modelDataBarang> daftarBarang
+                = modelCariBarang.cari(keyword);
 
-    for (modelDataBarang barang : daftarBarang) {
+        for (modelDataBarang barang : daftarBarang) {
 
-        String status;
+            String status;
 
-        if (barang.getStok() <= barang.getStokMinimum()) {
-            status = "Stok Menipis";
-        } else {
-            status = "Tersedia";
+            if (barang.getStok() <= barang.getStok_minimum()) {
+                status = "Stok Menipis";
+            } else {
+                status = "Tersedia";
+            }
+
+            model.addRow(new Object[]{
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKategori(),
+                barang.getHarga_jual(),
+                barang.getStok(),
+                status
+            });
         }
-
-        model.addRow(new Object[]{
-            barang.getKodeBarang(),
-            barang.getNamaBarang(),
-            barang.getKodeKategori(),
-            barang.getHargaJual(),
-            barang.getStok(),
-            status
-        });
     }
-}
 
 // METHOD PENCARIAN OTOMATIS
-private void pencarianOtomatis() {
+    private void pencarianOtomatis() {
 
-    tCariBarang.getDocument().addDocumentListener(
-        new DocumentListener() {
+        tCariBarang.getDocument().addDocumentListener(
+                new DocumentListener() {
 
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -102,9 +102,8 @@ private void pencarianOtomatis() {
                 tampilkanBarang(tCariBarang.getText().trim());
             }
         }
-    );
-}
-
+        );
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
