@@ -73,6 +73,8 @@ public class modelPengguna {
         this.peran = peran;
     }
     
+    }
+}
     public String generateIdOtomatis() {
     String sql = "SELECT id_pengguna FROM pengguna ORDER BY id_pengguna DESC LIMIT 1";
     int nomorBerikutnya = 1;
@@ -210,5 +212,3 @@ public class modelPengguna {
         }
 
         return daftar;
-    }
-}

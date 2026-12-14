@@ -73,6 +73,39 @@ public class panelPengguna extends javax.swing.JPanel {
         tblPengguna.clearSelection();
     }
 
+    private int getSelectedStatus() {
+        return btnPenggunaNonaktif.isSelected() ? 0 : 1;
+    }
+
+    private void setStatusRadio(int statusAktif) {
+        if (statusAktif == 1) {
+            btnPenggunaAktif.setSelected(true);
+        } else {
+            btnPenggunaNonaktif.setSelected(true);
+        }
+    }
+
+    private void bersihkanForm() {
+        selectedIdUser = 0;
+        tNamaPengguna.setText("");
+        tUsername.setText("");
+        tPasswordPengguna.setText("");
+        if (cPeranPengguna.getItemCount() > 0) {
+            cPeranPengguna.setSelectedIndex(0);
+        }
+        btnPenggunaAktif.setSelected(true);
+        tblPengguna.clearSelection();
+    }
+
+    private String cariPasswordLama(int idUser) {
+        modelPengguna dao = new modelPengguna();
+        for (modelPengguna item : dao.getPengguna()) {
+            if (item.getIdUser() == idUser) {
+                return item.getPasswordHash();
+            }
+        }
+        return "";
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -336,15 +369,6 @@ public class panelPengguna extends javax.swing.JPanel {
         btnSimpanPengguna.setText("Simpan");
         btnSimpanPengguna.addActionListener(this::btnSimpanPenggunaActionPerformed);
 
-        btnHapusPengguna.setBackground(new java.awt.Color(255, 0, 51));
-        btnHapusPengguna.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnHapusPengguna.setForeground(new java.awt.Color(255, 255, 255));
-        btnHapusPengguna.setText("Hapus");
-        btnHapusPengguna.addActionListener(this::btnHapusPenggunaActionPerformed);
-
-        btnBatalPengguna1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnBatalPengguna1.setText("Batal");
-        btnBatalPengguna1.addActionListener(this::btnBatalPengguna1ActionPerformed);
 
         javax.swing.GroupLayout jPanel18Layout = new javax.swing.GroupLayout(jPanel18);
         jPanel18.setLayout(jPanel18Layout);
@@ -441,34 +465,6 @@ public class panelPengguna extends javax.swing.JPanel {
 
     private void btnSimpanPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPenggunaActionPerformed
         // TODO add your handling code here:
-        String id = tID.getText().trim();
-        String nama = tNamaPengguna.getText().trim();
-        String username = tUsername.getText().trim();
-        String password = getPasswordInput();
-        String peran = cPeranPengguna.getSelectedItem() != null ? cPeranPengguna.getSelectedItem().toString() : "";
-
-        if (id.isEmpty() || nama.isEmpty() || username.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "ID, nama, dan username wajib diisi.");
-            return;
-        }
-
-        modelPengguna p = new modelPengguna();
-        p.setIdPengguna(id);
-        p.setNamaPengguna(nama);
-        p.setUsername(username);
-        p.setPassword(password);
-        p.setPeran(peran);
-
-        boolean berhasil;
-        if (!modeEdit) {
-            if (password.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Kata sandi wajib diisi.");
-                return;
-            }
-            berhasil = p.Tambah();
-            JOptionPane.showMessageDialog(this, berhasil ? "Data Berhasil Di Simpan" : "Data Gagal Di Simpan");
-        } else {
-            berhasil = p.ubah();
             JOptionPane.showMessageDialog(this, berhasil ? "Data Berhasil Di Ubah" : "Data Gagal Di Ubah");
         }
 
@@ -486,71 +482,15 @@ public class panelPengguna extends javax.swing.JPanel {
             return;
         }
 
-        int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin hapus data ini?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
-        if (konfirmasi == JOptionPane.YES_OPTION) {
-            modelPengguna p = new modelPengguna();
-            p.setIdPengguna(id);
-            boolean berhasil = p.hapus();
-            JOptionPane.showMessageDialog(this, berhasil ? "Data Berhasil Di Hapus" : "Data Gagal Di Hapus");
-            if (berhasil) {
-                loadTable();
-                bersihkanForm();
-            }
-        }
-    }//GEN-LAST:event_btnHapusPenggunaActionPerformed
+        btnHapusPengguna.setBackground(new java.awt.Color(255, 0, 51));
+        btnHapusPengguna.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnHapusPengguna.setForeground(new java.awt.Color(255, 255, 255));
+        btnHapusPengguna.setText("Hapus");
+        btnHapusPengguna.addActionListener(this::btnHapusPenggunaActionPerformed);
 
-    private void jScrollPane1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane1MouseClicked
-        // TODO add your handling code here:
-        int baris = tblPengguna.getSelectedRow();
-        if (baris < 0) {
-            return;
-        }
-        int modelRow = tblPengguna.convertRowIndexToModel(baris);
-        if (modelRow < 0 || modelRow >= daftarId.size()) {
-            return;
-        }
-
-        modeEdit = true;
-        tID.setText(daftarId.get(modelRow));
-        tNamaPengguna.setText(tblPengguna.getValueAt(modelRow, 1).toString());
-        tUsername.setText(tblPengguna.getValueAt(modelRow, 2).toString());
-        cPeranPengguna.setSelectedItem(tblPengguna.getValueAt(modelRow, 3).toString());
-        tPasswordPengguna.setText("");
-    }//GEN-LAST:event_jScrollPane1MouseClicked
-
-    private void btnBatalPengguna1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalPengguna1ActionPerformed
-        // TODO add your handling code here:
-        bersihkanForm();
-    }//GEN-LAST:event_btnBatalPengguna1ActionPerformed
-
-    private void bMataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bMataActionPerformed
-        // TODO add your handling code here:
-        if (bMata.isSelected()){
-            tPasswordPengguna.setEchoChar((char)0);
-        }else {
-            tPasswordPengguna.setEchoChar('\u2022');
-        }
-    }//GEN-LAST:event_bMataActionPerformed
-
-    void loadTable() {
-        DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("No");
-        tabel.addColumn("Nama");
-        tabel.addColumn("Username");
-        tabel.addColumn("Peran");
-
-        daftarId.clear();
-        List<modelPengguna> daftar = new modelPengguna().tampilSemua();
-
-        int no = 1;
-        for (modelPengguna p : daftar) {
-            daftarId.add(p.getIdPengguna());
-            tabel.addRow(new Object[]{
-                no++,
-                p.getNamaPengguna(),
-                p.getUsername(),
-                p.getPeran()
-            });
+        btnBatalPengguna1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnBatalPengguna1.setText("Batal");
+        btnBatalPengguna1.addActionListener(this::btnBatalPengguna1ActionPerformed);
         }
 
         tblPengguna.setModel(tabel);

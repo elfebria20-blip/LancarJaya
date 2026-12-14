@@ -311,9 +311,6 @@ public class panelDataBarang extends javax.swing.JPanel {
 
         jPanel2.setLayout(new java.awt.BorderLayout());
 
-        tDataBarang.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                tDataBarangMouseClicked(evt);
             }
         });
 
@@ -756,29 +753,6 @@ public class panelDataBarang extends javax.swing.JPanel {
         // TODO add your handling code here:
         String kode = tKodeBarang.getText().trim();
         String nama = tNamaBarang.getText().trim();
-        String namaKategori = cKategoriBarang.getSelectedItem() != null
-            ? cKategoriBarang.getSelectedItem().toString()
-            : "";
-        String kodeKategori = getKodeKategoriDariNama(namaKategori);
-        String satuan = cSatuanBarang.getSelectedItem() != null
-                ? cSatuanBarang.getSelectedItem().toString()
-                : "";
-        double hargaBeli = parseAngkaDouble(tHargaBeli.getText());
-        double hargaJual = parseAngkaDouble(tHargaJual.getText());
-        int stok = parseAngkaInt(tStokAwal.getText());
-        int stokMin = parseAngkaInt(tStokMinimum.getText());
-
-        modelDataBarang data = new modelDataBarang(
-            kode,
-            kodeKategori,
-            namaKategori,
-            nama,
-            satuan,
-            hargaBeli,
-            hargaJual,
-            stok,
-            stokMin
-        );
         boolean berhasil = modeEdit ? barangModel.updateBarang(data) : barangModel.tambahBarang(data);
         if (berhasil) {
             JOptionPane.showMessageDialog(this, modeEdit ? "Data barang berhasil diperbarui." : "Data barang berhasil disimpan.");
@@ -802,27 +776,6 @@ public class panelDataBarang extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_tCariBarangKeyReleased
 
-    private void tDataBarangMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tDataBarangMouseClicked
-        // TODO add your handling code here:
-        int viewRow = tblBarang.getSelectedRow();
-        if (viewRow < 0) {
-            return;
-        }
-        int modelRow = tblBarang.convertRowIndexToModel(viewRow);
-        DefaultTableModel model = (DefaultTableModel) tblBarang.getModel();
-
-        modeEdit = true;
-        tKodeBarang.setText(model.getValueAt(modelRow, 0).toString());
-        tKodeBarang.setEditable(false);
-        tNamaBarang.setText(model.getValueAt(modelRow, 1).toString());
-        cKategoriBarang.setSelectedItem(model.getValueAt(modelRow, 2).toString());
-        cSatuanBarang.setSelectedItem(model.getValueAt(modelRow, 3).toString());
-        tHargaJual.setText(model.getValueAt(modelRow, 4).toString());
-        tStokAwal.setText(model.getValueAt(modelRow, 5).toString());
-
-        String status = model.getValueAt(modelRow, 6).toString();
-        btnStatusBarang.setSelected("Tersedia".equalsIgnoreCase(status));
-    }//GEN-LAST:event_tDataBarangMouseClicked
 
     private void btnBatalBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalBarangActionPerformed
         // TODO add your handling code here:

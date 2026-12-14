@@ -238,31 +238,3 @@ public class modelDataBarang {
         }
     }
     
-    public String generateKodeBarang() {
-        String prefix = "BRG";
-        int angkaTerbesar = 0;
-        String sql = "SELECT kode_barang FROM barang WHERE kode_barang LIKE 'BRG%'";
-
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                String kode = rs.getString("kode_barang");
-                if (kode != null && kode.startsWith(prefix)) {
-                    String bagianAngka = kode.substring(prefix.length()).replaceAll("[^0-9]", "");
-                    if (!bagianAngka.isEmpty()) {
-                        int angka = Integer.parseInt(bagianAngka);
-                        if (angka > angkaTerbesar) {
-                            angkaTerbesar = angka;
-                        }
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Gagal membuat kode barang otomatis: " + e.getMessage());
-        }
-
-        return String.format("%s%03d", prefix, angkaTerbesar + 1);
-    }
-}
