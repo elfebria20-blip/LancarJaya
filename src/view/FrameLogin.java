@@ -324,15 +324,26 @@ public class FrameLogin extends javax.swing.JFrame {
 
     boolean berhasil = pengguna.login();
 
-    if (berhasil) {
-        new FrameMain().setVisible(true);
-        dispose();
-    } else {
+if (berhasil) {
+    String roleDipilih = cRole.getSelectedItem().toString();
+
+    if (!pengguna.getPeran().equalsIgnoreCase(roleDipilih)) {
         JOptionPane.showMessageDialog(
                 this,
-                "Username atau Password Salah"
+                "Role tidak sesuai dengan akun pengguna!"
         );
+        return;
     }
+
+    new FrameMain(pengguna).setVisible(true);
+    dispose();
+
+} else {
+    JOptionPane.showMessageDialog(
+            this,
+            "Username atau Password Salah"
+    );
+}
 
     }//GEN-LAST:event_btnLoginActionPerformed
 

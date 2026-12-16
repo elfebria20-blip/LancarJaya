@@ -17,12 +17,15 @@ import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 import javax.swing.BorderFactory;
 import javax.swing.UIManager;
+import model.modelPengguna;
 
 /**
  *
  * @author macproi52019
  */
 public class FrameMain extends javax.swing.JFrame {
+    
+   private modelPengguna penggunaLogin;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameMain.class.getName());
 
@@ -30,16 +33,28 @@ public class FrameMain extends javax.swing.JFrame {
      * Creates new form FrameMain
      */
     public FrameMain() {
-        initComponents();
+    this(null);
+}
 
-        aturTampilanModern();
-        tampilkanTanggalJam();
+public FrameMain(modelPengguna pengguna) {
+    initComponents();
 
-        setMenuAktif(btnKategori);
-        tampilkanPanel(new panelKategori());
+    this.penggunaLogin = pengguna;
 
-        setLocationRelativeTo(null);
+    aturTampilanModern();
+    tampilkanTanggalJam();
+
+    if (penggunaLogin != null) {
+        lblMasukSebagai.setText(
+            "Masuk sebagai : " + penggunaLogin.getPeran()
+        );
     }
+
+    setMenuAktif(btnKategori);
+    tampilkanPanel(new panelKategori());
+
+    setLocationRelativeTo(null);
+}
 
     private void tampilkanPanel(JPanel panel) {
         contentPanel.removeAll();
@@ -495,7 +510,13 @@ public class FrameMain extends javax.swing.JFrame {
     private void btnBarangMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBarangMasukActionPerformed
         // TODO add your handling code here:
         setMenuAktif(btnBarangMasuk);
-        tampilkanPanel(new panelBarangMasuk());
+
+    if (penggunaLogin == null) {
+        JOptionPane.showMessageDialog(this, "Silakan login terlebih dahulu.");
+        return;
+    }
+
+    tampilkanPanel(new panelBarangMasuk(penggunaLogin.getId_pengguna()));
     }//GEN-LAST:event_btnBarangMasukActionPerformed
 
     private void btnPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPenggunaActionPerformed

@@ -248,6 +248,7 @@ public void setId_pengguna(String id_pengguna) {
     // LOGIN
 
     
+
 public boolean login() {
 
     String sql = "SELECT * FROM pengguna "
@@ -268,6 +269,12 @@ public boolean login() {
             try (ResultSet rs = ps.executeQuery()) {
 
                 if (rs.next()) {
+
+                    this.id_pengguna = rs.getString("id_pengguna");
+                    this.username = rs.getString("username");
+                    this.nama_pengguna = rs.getString("nama_pengguna");
+                    this.peran = rs.getString("peran");
+
                     return true;
                 }
             }
@@ -279,6 +286,7 @@ public boolean login() {
 
     return false;
 }
+
 
 }
 

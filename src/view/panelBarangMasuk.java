@@ -4,18 +4,253 @@
  */
 package view;
 
+
+import model.modelBarangMasuk;
+import model.modelDataBarang;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+
 /**
  *
  * @author macproi52019
  */
 public class panelBarangMasuk extends javax.swing.JPanel {
+    
+    
+private modelBarangMasuk modelMasuk = new modelBarangMasuk();
+private modelDataBarang modelBarang = new modelDataBarang();
+
+private List<modelDataBarang> daftarBarang = new ArrayList<>();
+
+// ID pengguna yang sedang login
+private String idPengguna;
+
 
     /**
      * Creates new form PanelTransaksi
      */
-    public panelBarangMasuk() {
-        initComponents();
+    
+public panelBarangMasuk(String idPengguna) {
+    initComponents();
+
+    this.idPengguna = idPengguna;
+
+    tTanggal.setDate(new java.util.Date());
+
+    loadBarang();
+    loadTable();
+
+    cBarang.addActionListener(e -> pilihBarang());
+
+    btnBatal.addActionListener(e -> resetForm());
+    tJumlah.addKeyListener(new KeyAdapter() {
+    @Override
+    public void keyReleased(KeyEvent e) {
+        hitungHargaTotal();
     }
+});
+
+tHargaBeli.addKeyListener(new KeyAdapter() {
+    @Override
+    public void keyReleased(KeyEvent e) {
+        hitungHargaTotal();
+    }
+});
+
+tHargaTotal.setEditable(false);
+}
+
+
+private void loadBarang() {
+
+    daftarBarang = modelBarang.tampilSemua();
+
+    cBarang.removeAllItems();
+
+    for (modelDataBarang barang : daftarBarang) {
+        cBarang.addItem(barang.getNama_barang());
+    }
+
+    if (!daftarBarang.isEmpty()) {
+        pilihBarang();
+    }
+}
+
+
+private void pilihBarang() {
+    String nama = (String) cBarang.getSelectedItem();
+
+    if (nama == null) {
+        return;
+    }
+
+    for (modelDataBarang barang : daftarBarang) {
+        if (barang.getNama_barang().equals(nama)) {
+
+            tSatuan.setText(barang.getSatuan());
+            tSatuan.setEditable(false);
+
+            tHargaBeli.setText(
+                    barang.getHarga_beli().toPlainString()
+            );
+
+            break;
+        }
+    }
+}
+
+
+private void loadTable() {
+
+    DefaultTableModel model = new DefaultTableModel();
+
+    model.addColumn("Tanggal");
+    model.addColumn("Barang");
+    model.addColumn("Jumlah");
+    model.addColumn("Harga Beli");
+    model.addColumn("Satuan");
+
+    List<modelBarangMasuk> daftar = modelMasuk.tampilSemua();
+
+    SimpleDateFormat format =
+            new SimpleDateFormat("dd-MM-yyyy");
+
+    for (modelBarangMasuk barang : daftar) {
+
+        String namaBarang = "";
+
+        for (modelDataBarang data : daftarBarang) {
+            if (data.getKode_barang().equals(barang.getKode_barang())) {
+                namaBarang = data.getNama_barang();
+                break;
+            }
+        }
+
+        model.addRow(new Object[]{
+            format.format(barang.getTanggal_masuk()),
+            namaBarang,
+            barang.getJumlah(),
+            barang.getHarga_beli(),
+            barang.getSatuan()
+        });
+    }
+
+    tblRiwayatBarangMasuk.setModel(model);
+}
+
+
+private void simpanBarangMasuk() {
+
+    try {
+
+        if (cBarang.getSelectedItem() == null
+                || tTanggal.getDate() == null
+                || tJumlah.getText().trim().isEmpty()
+                || tHargaBeli.getText().trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Semua data harus diisi!"
+            );
+            return;
+        }
+
+        int jumlah = Integer.parseInt(tJumlah.getText().trim());
+
+        BigDecimal harga = new BigDecimal(
+                tHargaBeli.getText().trim()
+        );
+
+        if (jumlah <= 0 || harga.compareTo(BigDecimal.ZERO) <= 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Jumlah dan harga beli harus lebih dari 0!"
+            );
+            return;
+        }
+
+        String nama = cBarang.getSelectedItem().toString();
+
+        modelDataBarang barangDipilih = null;
+
+        for (modelDataBarang barang : daftarBarang) {
+            if (barang.getNama_barang().equals(nama)) {
+                barangDipilih = barang;
+                break;
+            }
+        }
+
+        if (barangDipilih == null) {
+            return;
+        }
+
+        modelMasuk.setTanggal_masuk(tTanggal.getDate());
+        modelMasuk.setKode_barang(barangDipilih.getKode_barang());
+        modelMasuk.setUsername(idPengguna);
+        modelMasuk.setJumlah(jumlah);
+        modelMasuk.setSatuan(barangDipilih.getSatuan());
+        modelMasuk.setHarga_beli(harga);
+        modelMasuk.setKeterangan("Pembelian " + nama);
+
+        if (modelMasuk.tambah()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Barang masuk berhasil disimpan!"
+            );
+
+            loadBarang();
+            loadTable();
+            resetForm();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal menyimpan barang masuk!"
+            );
+        }
+
+    } catch (NumberFormatException e) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Jumlah dan harga beli harus berupa angka!"
+        );
+    }
+}
+
+
+private void resetForm() {
+    tTanggal.setDate(new java.util.Date());
+    tJumlah.setText("");
+    tHargaBeli.setText("");
+    tHargaTotal.setText("0");
+
+    if (cBarang.getItemCount() > 0) {
+        cBarang.setSelectedIndex(0);
+    }
+}
+private void hitungHargaTotal() {
+    try {
+        int jumlah = Integer.parseInt(tJumlah.getText().trim());
+        BigDecimal harga = new BigDecimal(tHargaBeli.getText().trim());
+
+        BigDecimal total = harga.multiply(BigDecimal.valueOf(jumlah));
+
+        tHargaTotal.setText(total.toPlainString());
+
+    } catch (NumberFormatException e) {
+        tHargaTotal.setText("0");
+    }
+}
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -59,7 +294,12 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         jPanel12 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
-        cSatuan = new javax.swing.JComboBox<>();
+        tSatuan = new javax.swing.JTextField();
+        jPanel15 = new javax.swing.JPanel();
+        jLabel9 = new javax.swing.JLabel();
+        jPanel19 = new javax.swing.JPanel();
+        tHargaTotal = new javax.swing.JTextField();
+        lblRupiahBarang2 = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(252, 249, 255));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -138,7 +378,7 @@ public class panelBarangMasuk extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(lblCatatBarangMasuk, javax.swing.GroupLayout.PREFERRED_SIZE, 204, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(255, Short.MAX_VALUE))
+                .addContainerGap(241, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -218,7 +458,7 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         jPanel11.setLayout(jPanel11Layout);
         jPanel11Layout.setHorizontalGroup(
             jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 227, Short.MAX_VALUE)
+            .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 208, Short.MAX_VALUE)
             .addComponent(jPanel16, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         jPanel11Layout.setVerticalGroup(
@@ -290,20 +530,19 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         jPanel18Layout.setHorizontalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(btnSimpan)
-                .addGap(20, 20, 20)
-                .addComponent(btnBatal)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addContainerGap()
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, 429, Short.MAX_VALUE))
+                .addContainerGap())
         );
         jPanel18Layout.setVerticalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, 41, Short.MAX_VALUE)
-                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(15, Short.MAX_VALUE))
+                .addGap(35, 35, 35)
+                .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, 45, Short.MAX_VALUE))
         );
 
         jPanel12.setBackground(new java.awt.Color(255, 255, 255));
@@ -312,32 +551,30 @@ public class panelBarangMasuk extends javax.swing.JPanel {
 
         jPanel17.setBackground(new java.awt.Color(255, 255, 255));
 
-        cSatuan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kg", "L", "Pcs", "Ball", "Pak", " " }));
-
         javax.swing.GroupLayout jPanel17Layout = new javax.swing.GroupLayout(jPanel17);
         jPanel17.setLayout(jPanel17Layout);
         jPanel17Layout.setHorizontalGroup(
             jPanel17Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel17Layout.createSequentialGroup()
-                .addComponent(cSatuan, 0, 183, Short.MAX_VALUE)
-                .addContainerGap())
+            .addComponent(tSatuan, javax.swing.GroupLayout.DEFAULT_SIZE, 207, Short.MAX_VALUE)
         );
         jPanel17Layout.setVerticalGroup(
             jPanel17Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel17Layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel17Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(cSatuan, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE))
+                .addComponent(tSatuan, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
         jPanel12.setLayout(jPanel12Layout);
         jPanel12Layout.setHorizontalGroup(
             jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel12Layout.createSequentialGroup()
+                .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel12Layout.createSequentialGroup()
-                .addGap(0, 8, Short.MAX_VALUE)
-                .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jLabel8, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel17, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanel17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(14, 14, 14))
         );
         jPanel12Layout.setVerticalGroup(
             jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -348,6 +585,64 @@ public class panelBarangMasuk extends javax.swing.JPanel {
                 .addComponent(jPanel17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
+        jPanel15.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel9.setText("Harga Total");
+
+        jPanel19.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel19.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
+
+        tHargaTotal.setHorizontalAlignment(javax.swing.JTextField.LEFT);
+        tHargaTotal.setText("62.000");
+        tHargaTotal.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0));
+        tHargaTotal.setMargin(new java.awt.Insets(10, 20, 10, 6));
+        tHargaTotal.setMinimumSize(new java.awt.Dimension(17, 40));
+        tHargaTotal.setOpaque(true);
+        tHargaTotal.setPreferredSize(new java.awt.Dimension(17, 40));
+        tHargaTotal.addActionListener(this::tHargaTotalActionPerformed);
+
+        lblRupiahBarang2.setBackground(new java.awt.Color(255, 255, 255));
+        lblRupiahBarang2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblRupiahBarang2.setText("Rp");
+        lblRupiahBarang2.setOpaque(true);
+        lblRupiahBarang2.setPreferredSize(new java.awt.Dimension(20, 25));
+
+        javax.swing.GroupLayout jPanel19Layout = new javax.swing.GroupLayout(jPanel19);
+        jPanel19.setLayout(jPanel19Layout);
+        jPanel19Layout.setHorizontalGroup(
+            jPanel19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel19Layout.createSequentialGroup()
+                .addComponent(lblRupiahBarang2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(tHargaTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        jPanel19Layout.setVerticalGroup(
+            jPanel19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lblRupiahBarang2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(tHargaTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+
+        javax.swing.GroupLayout jPanel15Layout = new javax.swing.GroupLayout(jPanel15);
+        jPanel15.setLayout(jPanel15Layout);
+        jPanel15Layout.setHorizontalGroup(
+            jPanel15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel15Layout.createSequentialGroup()
+                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 76, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(jPanel15Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel19, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        jPanel15Layout.setVerticalGroup(
+            jPanel15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel15Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel9)
+                .addGap(18, 18, 18)
+                .addComponent(jPanel19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
         jPanel6.setLayout(jPanel6Layout);
         jPanel6Layout.setHorizontalGroup(
@@ -355,25 +650,23 @@ public class panelBarangMasuk extends javax.swing.JPanel {
             .addGroup(jPanel6Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel6Layout.createSequentialGroup()
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
+                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jPanel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jPanel13, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 59, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jPanel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(jPanel6Layout.createSequentialGroup()
-                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jPanel13, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jPanel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addGap(18, 18, 18)
-                        .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(19, 19, 19))))
-            .addGroup(jPanel6Layout.createSequentialGroup()
-                .addGap(29, 29, 29)
-                .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                            .addGroup(jPanel6Layout.createSequentialGroup()
+                                .addComponent(jPanel15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 4, Short.MAX_VALUE))
+                            .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, 225, Short.MAX_VALUE)))
+                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 59, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jPanel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -388,14 +681,15 @@ public class panelBarangMasuk extends javax.swing.JPanel {
                 .addComponent(jPanel9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel6Layout.createSequentialGroup()
-                        .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(75, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(25, 25, 25)
+                .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(349, Short.MAX_VALUE))
         );
 
         keranjangIsi.add(jPanel6, java.awt.BorderLayout.CENTER);
@@ -407,15 +701,15 @@ public class panelBarangMasuk extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 573, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(containerKeranjang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.DEFAULT_SIZE, 593, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(containerKeranjang, javax.swing.GroupLayout.PREFERRED_SIZE, 465, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 609, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 950, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
             .addComponent(containerKeranjang, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
         );
@@ -423,14 +717,18 @@ public class panelBarangMasuk extends javax.swing.JPanel {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
+        simpanBarangMasuk();
     }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void tHargaTotalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tHargaTotalActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tHargaTotalActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cBarang;
-    private javax.swing.JComboBox<String> cSatuan;
     private javax.swing.JPanel containerDaftarBarang;
     private javax.swing.JPanel containerKeranjang;
     private javax.swing.JPanel headerPanel;
@@ -439,13 +737,16 @@ public class panelBarangMasuk extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel14;
+    private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel16;
     private javax.swing.JPanel jPanel17;
     private javax.swing.JPanel jPanel18;
+    private javax.swing.JPanel jPanel19;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel6;
@@ -456,9 +757,12 @@ public class panelBarangMasuk extends javax.swing.JPanel {
     private javax.swing.JLabel lblCatatBarangMasuk;
     private javax.swing.JLabel lblJudulDaftar;
     private javax.swing.JLabel lblRupiahBarang1;
+    private javax.swing.JLabel lblRupiahBarang2;
     private javax.swing.JPanel panelIsiBarang;
     private javax.swing.JTextField tHargaBeli;
+    private javax.swing.JTextField tHargaTotal;
     private javax.swing.JTextField tJumlah;
+    private javax.swing.JTextField tSatuan;
     private com.toedter.calendar.JDateChooser tTanggal;
     private javax.swing.JTable tblRiwayatBarangMasuk;
     // End of variables declaration//GEN-END:variables
