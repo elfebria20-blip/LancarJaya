@@ -4,7 +4,6 @@
  */
 package view;
 
-
 import model.modelBarangMasuk;
 import model.modelDataBarang;
 import java.math.BigDecimal;
@@ -15,242 +14,440 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.Color;
 
 /**
  *
  * @author macproi52019
  */
 public class panelBarangMasuk extends javax.swing.JPanel {
-    
-    
-private modelBarangMasuk modelMasuk = new modelBarangMasuk();
-private modelDataBarang modelBarang = new modelDataBarang();
 
-private List<modelDataBarang> daftarBarang = new ArrayList<>();
+    private modelBarangMasuk modelMasuk = new modelBarangMasuk();
+    private modelDataBarang modelBarang = new modelDataBarang();
+
+    private List<modelDataBarang> daftarBarang = new ArrayList<>();
 
 // ID pengguna yang sedang login
-private String idPengguna;
+    private String idPengguna;
 
+    private String noBarangMasukDipilih;
 
     /**
      * Creates new form PanelTransaksi
      */
-    
-public panelBarangMasuk(String idPengguna) {
-    initComponents();
+    public panelBarangMasuk(String idPengguna) {
+        initComponents();
 
-    this.idPengguna = idPengguna;
+        tSatuan.setEditable(false);
+        tSatuan.setBackground(Color.WHITE);
+        tSatuan.setForeground(Color.BLACK);
+        tSatuan.setDisabledTextColor(Color.BLACK);
+        tSatuan.setOpaque(true);
 
-    tTanggal.setDate(new java.util.Date());
+        tHargaTotal.setEditable(false);
+        tHargaTotal.setBackground(Color.WHITE);
+        tHargaTotal.setForeground(Color.BLACK);
+        tHargaTotal.setDisabledTextColor(Color.BLACK);
+        tHargaTotal.setOpaque(true);
 
-    loadBarang();
-    loadTable();
+        this.idPengguna = idPengguna;
 
-    cBarang.addActionListener(e -> pilihBarang());
+        tTanggal.setDate(new java.util.Date());
 
-    btnBatal.addActionListener(e -> resetForm());
-    tJumlah.addKeyListener(new KeyAdapter() {
-    @Override
-    public void keyReleased(KeyEvent e) {
-        hitungHargaTotal();
-    }
-});
+        loadBarang();
+        loadTable();
 
-tHargaBeli.addKeyListener(new KeyAdapter() {
-    @Override
-    public void keyReleased(KeyEvent e) {
-        hitungHargaTotal();
-    }
-});
-
-tHargaTotal.setEditable(false);
-}
-
-
-private void loadBarang() {
-
-    daftarBarang = modelBarang.tampilSemua();
-
-    cBarang.removeAllItems();
-
-    for (modelDataBarang barang : daftarBarang) {
-        cBarang.addItem(barang.getNama_barang());
-    }
-
-    if (!daftarBarang.isEmpty()) {
-        pilihBarang();
-    }
-}
-
-
-private void pilihBarang() {
-    String nama = (String) cBarang.getSelectedItem();
-
-    if (nama == null) {
-        return;
-    }
-
-    for (modelDataBarang barang : daftarBarang) {
-        if (barang.getNama_barang().equals(nama)) {
-
-            tSatuan.setText(barang.getSatuan());
-            tSatuan.setEditable(false);
-
-            tHargaBeli.setText(
-                    barang.getHarga_beli().toPlainString()
-            );
-
-            break;
-        }
-    }
-}
-
-
-private void loadTable() {
-
-    DefaultTableModel model = new DefaultTableModel();
-
-    model.addColumn("Tanggal");
-    model.addColumn("Barang");
-    model.addColumn("Jumlah");
-    model.addColumn("Harga Beli");
-    model.addColumn("Satuan");
-
-    List<modelBarangMasuk> daftar = modelMasuk.tampilSemua();
-
-    SimpleDateFormat format =
-            new SimpleDateFormat("dd-MM-yyyy");
-
-    for (modelBarangMasuk barang : daftar) {
-
-        String namaBarang = "";
-
-        for (modelDataBarang data : daftarBarang) {
-            if (data.getKode_barang().equals(barang.getKode_barang())) {
-                namaBarang = data.getNama_barang();
-                break;
+        tblRiwayatBarangMasuk.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pilihRiwayatBarangMasuk();
             }
-        }
-
-        model.addRow(new Object[]{
-            format.format(barang.getTanggal_masuk()),
-            namaBarang,
-            barang.getJumlah(),
-            barang.getHarga_beli(),
-            barang.getSatuan()
         });
+
+        cBarang.addActionListener(e -> pilihBarang());
+
+        btnBatal.addActionListener(e -> resetForm());
+        tJumlah.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+                hitungHargaTotal();
+            }
+        });
+
+        tHargaBeli.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+                hitungHargaTotal();
+            }
+        });
+
+        tHargaTotal.setEditable(false);
     }
 
-    tblRiwayatBarangMasuk.setModel(model);
-}
+    private void loadBarang() {
 
+        daftarBarang = modelBarang.tampilSemua();
 
-private void simpanBarangMasuk() {
+        cBarang.removeAllItems();
 
-    try {
-
-        if (cBarang.getSelectedItem() == null
-                || tTanggal.getDate() == null
-                || tJumlah.getText().trim().isEmpty()
-                || tHargaBeli.getText().trim().isEmpty()) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Semua data harus diisi!"
-            );
-            return;
+        for (modelDataBarang barang : daftarBarang) {
+            cBarang.addItem(barang.getNama_barang());
         }
 
-        int jumlah = Integer.parseInt(tJumlah.getText().trim());
+        if (!daftarBarang.isEmpty()) {
+            pilihBarang();
+        }
+    }
 
-        BigDecimal harga = new BigDecimal(
-                tHargaBeli.getText().trim()
-        );
+    private void pilihBarang() {
+        String nama = (String) cBarang.getSelectedItem();
 
-        if (jumlah <= 0 || harga.compareTo(BigDecimal.ZERO) <= 0) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Jumlah dan harga beli harus lebih dari 0!"
-            );
+        if (nama == null) {
             return;
         }
-
-        String nama = cBarang.getSelectedItem().toString();
-
-        modelDataBarang barangDipilih = null;
 
         for (modelDataBarang barang : daftarBarang) {
             if (barang.getNama_barang().equals(nama)) {
-                barangDipilih = barang;
+
+                tSatuan.setText(barang.getSatuan());
+                tSatuan.setEditable(false);
+
+                tHargaBeli.setText(
+                        barang.getHarga_beli().toPlainString()
+                );
+
                 break;
             }
         }
+    }
 
-        if (barangDipilih == null) {
+    private void loadTable() {
+
+        DefaultTableModel model = new DefaultTableModel();
+
+        model.addColumn("No. Barang Masuk");
+        model.addColumn("Tanggal");
+        model.addColumn("Barang");
+        model.addColumn("Jumlah");
+        model.addColumn("Harga Beli");
+        model.addColumn("Satuan");
+
+        List<modelBarangMasuk> daftar = modelMasuk.tampilSemua();
+
+        SimpleDateFormat format
+                = new SimpleDateFormat("dd-MM-yyyy");
+
+        for (modelBarangMasuk barang : daftar) {
+
+            String namaBarang = "";
+
+            for (modelDataBarang data : daftarBarang) {
+                if (data.getKode_barang().equals(barang.getKode_barang())) {
+                    namaBarang = data.getNama_barang();
+                    break;
+                }
+            }
+
+            model.addRow(new Object[]{
+                barang.getNo_barang_masuk(),
+                format.format(barang.getTanggal_masuk()),
+                namaBarang,
+                barang.getJumlah(),
+                barang.getHarga_beli(),
+                barang.getSatuan()
+            });
+        }
+
+        tblRiwayatBarangMasuk.setModel(model);
+
+        // Sembunyikan kolom nomor barang masuk
+        tblRiwayatBarangMasuk.getColumnModel()
+                .getColumn(0).setMinWidth(0);
+
+        tblRiwayatBarangMasuk.getColumnModel()
+                .getColumn(0).setMaxWidth(0);
+
+        tblRiwayatBarangMasuk.getColumnModel()
+                .getColumn(0).setWidth(0);
+    }
+
+    private void pilihRiwayatBarangMasuk() {
+
+        int baris = tblRiwayatBarangMasuk.getSelectedRow();
+
+        if (baris == -1) {
             return;
         }
 
-        modelMasuk.setTanggal_masuk(tTanggal.getDate());
-        modelMasuk.setKode_barang(barangDipilih.getKode_barang());
-        modelMasuk.setUsername(idPengguna);
-        modelMasuk.setJumlah(jumlah);
-        modelMasuk.setSatuan(barangDipilih.getSatuan());
-        modelMasuk.setHarga_beli(harga);
-        modelMasuk.setKeterangan("Pembelian " + nama);
+        int barisModel = tblRiwayatBarangMasuk.convertRowIndexToModel(baris);
 
-        if (modelMasuk.tambah()) {
+        noBarangMasukDipilih = tblRiwayatBarangMasuk
+                .getModel().getValueAt(barisModel, 0).toString();
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Barang masuk berhasil disimpan!"
-            );
+        for (modelBarangMasuk barang : modelMasuk.tampilSemua()) {
 
-            loadBarang();
-            loadTable();
-            resetForm();
+            if (barang.getNo_barang_masuk().equals(noBarangMasukDipilih)) {
 
-        } else {
+                tTanggal.setDate(barang.getTanggal_masuk());
+                cBarang.setSelectedItem(
+                        cariNamaBarang(barang.getKode_barang())
+                );
+                tJumlah.setText(String.valueOf(barang.getJumlah()));
+                tHargaBeli.setText(barang.getHarga_beli().toPlainString());
+                tSatuan.setText(barang.getSatuan());
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal menyimpan barang masuk!"
-            );
+                hitungHargaTotal();
+
+                lblCatatBarangMasuk.setText("Ubah Barang Masuk");
+                btnSimpan.setText("Simpan Perubahan");
+
+                break;
+            }
+        }
+    }
+
+    private String cariNamaBarang(String kodeBarang) {
+
+        for (modelDataBarang barang : daftarBarang) {
+
+            if (barang.getKode_barang().equals(kodeBarang)) {
+                return barang.getNama_barang();
+            }
         }
 
-    } catch (NumberFormatException e) {
+        return null;
+    }
 
-        JOptionPane.showMessageDialog(
+    private void simpanBarangMasuk() {
+
+        try {
+
+            if (cBarang.getSelectedItem() == null
+                    || tTanggal.getDate() == null
+                    || tJumlah.getText().trim().isEmpty()
+                    || tHargaBeli.getText().trim().isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Semua data harus diisi!"
+                );
+                return;
+            }
+
+            int jumlah = Integer.parseInt(tJumlah.getText().trim());
+
+            BigDecimal harga = new BigDecimal(
+                    tHargaBeli.getText().trim()
+            );
+
+            if (jumlah <= 0 || harga.compareTo(BigDecimal.ZERO) <= 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Jumlah dan harga beli harus lebih dari 0!"
+                );
+                return;
+            }
+
+            String nama = cBarang.getSelectedItem().toString();
+
+            modelDataBarang barangDipilih = null;
+
+            for (modelDataBarang barang : daftarBarang) {
+                if (barang.getNama_barang().equals(nama)) {
+                    barangDipilih = barang;
+                    break;
+                }
+            }
+
+            if (barangDipilih == null) {
+                return;
+            }
+
+            modelMasuk.setTanggal_masuk(tTanggal.getDate());
+            modelMasuk.setKode_barang(barangDipilih.getKode_barang());
+            modelMasuk.setUsername(idPengguna);
+            modelMasuk.setJumlah(jumlah);
+            modelMasuk.setSatuan(barangDipilih.getSatuan());
+            modelMasuk.setHarga_beli(harga);
+
+            if (modelMasuk.tambah()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Barang masuk berhasil disimpan!"
+                );
+
+                loadBarang();
+                loadTable();
+                resetForm();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Gagal menyimpan barang masuk!"
+                );
+            }
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Jumlah dan harga beli harus berupa angka!"
+            );
+        }
+    }
+
+    private void ubahBarangMasuk() {
+        try {
+            if (tTanggal.getDate() == null
+                    || cBarang.getSelectedItem() == null
+                    || tJumlah.getText().trim().isEmpty()
+                    || tHargaBeli.getText().trim().isEmpty()) {
+
+                JOptionPane.showMessageDialog(this,
+                        "Lengkapi semua data terlebih dahulu!");
+                return;
+            }
+
+            int jumlah = Integer.parseInt(tJumlah.getText().trim());
+            BigDecimal harga = new BigDecimal(
+                    tHargaBeli.getText().trim()
+            );
+
+            if (jumlah <= 0 || harga.compareTo(BigDecimal.ZERO) <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Jumlah dan harga beli harus lebih dari 0!");
+                return;
+            }
+
+            String nama = cBarang.getSelectedItem().toString();
+            modelDataBarang barangDipilih = null;
+
+            for (modelDataBarang barang : daftarBarang) {
+                if (barang.getNama_barang().equals(nama)) {
+                    barangDipilih = barang;
+                    break;
+                }
+            }
+
+            if (barangDipilih == null) {
+                JOptionPane.showMessageDialog(this,
+                        "Barang tidak ditemukan!");
+                return;
+            }
+
+            modelMasuk.setNo_barang_masuk(noBarangMasukDipilih);
+            modelMasuk.setTanggal_masuk(tTanggal.getDate());
+            modelMasuk.setKode_barang(barangDipilih.getKode_barang());
+            modelMasuk.setUsername(idPengguna);
+            modelMasuk.setJumlah(jumlah);
+            modelMasuk.setSatuan(barangDipilih.getSatuan());
+            modelMasuk.setHarga_beli(harga);
+
+            if (modelMasuk.ubah()) {
+                JOptionPane.showMessageDialog(this,
+                        "Data barang masuk berhasil diubah!");
+
+                loadBarang();
+                loadTable();
+                resetForm();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Data barang masuk gagal diubah!");
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Jumlah dan harga beli harus berupa angka!");
+        }
+    }
+
+    private void resetForm() {
+        noBarangMasukDipilih = null;
+
+        tTanggal.setDate(new java.util.Date());
+        tJumlah.setText("");
+        tHargaBeli.setText("");
+        tSatuan.setText("");
+        tHargaTotal.setText("");
+
+        if (cBarang.getItemCount() > 0) {
+            cBarang.setSelectedIndex(0);
+        }
+
+        lblCatatBarangMasuk.setText("Catat Barang Masuk");
+        btnSimpan.setText("Simpan");
+
+        tblRiwayatBarangMasuk.clearSelection();
+    }
+
+    private void hitungHargaTotal() {
+        try {
+            int jumlah = Integer.parseInt(tJumlah.getText().trim());
+            BigDecimal harga = new BigDecimal(tHargaBeli.getText().trim());
+
+            BigDecimal total = harga.multiply(BigDecimal.valueOf(jumlah));
+
+            tHargaTotal.setText(total.toPlainString());
+
+        } catch (NumberFormatException e) {
+            tHargaTotal.setText("0");
+        }
+    }
+
+    private void hapusBarangMasuk() {
+
+        int baris = tblRiwayatBarangMasuk.getSelectedRow();
+
+        if (baris == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Pilih data barang masuk yang ingin dihapus!"
+            );
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
                 this,
-                "Jumlah dan harga beli harus berupa angka!"
+                "Yakin ingin menghapus data barang masuk ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
         );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+
+            int barisModel = tblRiwayatBarangMasuk
+                    .convertRowIndexToModel(baris);
+
+            noBarangMasukDipilih = tblRiwayatBarangMasuk
+                    .getModel()
+                    .getValueAt(barisModel, 0)
+                    .toString();
+
+            modelMasuk.setNo_barang_masuk(noBarangMasukDipilih);
+            modelMasuk.setUsername(idPengguna);
+
+            if (modelMasuk.hapus()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data barang masuk berhasil dihapus!"
+                );
+
+                loadBarang();
+                loadTable();
+                resetForm();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Gagal menghapus data barang masuk!"
+                );
+            }
+        }
     }
-}
-
-
-private void resetForm() {
-    tTanggal.setDate(new java.util.Date());
-    tJumlah.setText("");
-    tHargaBeli.setText("");
-    tHargaTotal.setText("0");
-
-    if (cBarang.getItemCount() > 0) {
-        cBarang.setSelectedIndex(0);
-    }
-}
-private void hitungHargaTotal() {
-    try {
-        int jumlah = Integer.parseInt(tJumlah.getText().trim());
-        BigDecimal harga = new BigDecimal(tHargaBeli.getText().trim());
-
-        BigDecimal total = harga.multiply(BigDecimal.valueOf(jumlah));
-
-        tHargaTotal.setText(total.toPlainString());
-
-    } catch (NumberFormatException e) {
-        tHargaTotal.setText("0");
-    }
-}
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -291,6 +488,7 @@ private void hitungHargaTotal() {
         jPanel18 = new javax.swing.JPanel();
         btnSimpan = new javax.swing.JButton();
         btnBatal = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
         jPanel12 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
@@ -523,7 +721,12 @@ private void hitungHargaTotal() {
         btnSimpan.setText("Simpan");
         btnSimpan.addActionListener(this::btnSimpanActionPerformed);
 
+        btnBatal.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-cancel-20.png"))); // NOI18N
         btnBatal.setText("Batal");
+
+        btnHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-delete-20.png"))); // NOI18N
+        btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
 
         javax.swing.GroupLayout jPanel18Layout = new javax.swing.GroupLayout(jPanel18);
         jPanel18.setLayout(jPanel18Layout);
@@ -531,10 +734,13 @@ private void hitungHargaTotal() {
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, 429, Short.MAX_VALUE))
-                .addContainerGap())
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(jPanel18Layout.createSequentialGroup()
+                        .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, 213, Short.MAX_VALUE))
+                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel18Layout.setVerticalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -542,7 +748,9 @@ private void hitungHargaTotal() {
                 .addGap(35, 35, 35)
                 .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, 45, Short.MAX_VALUE))
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.DEFAULT_SIZE, 45, Short.MAX_VALUE)
+                    .addComponent(btnHapus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
         );
 
         jPanel12.setBackground(new java.awt.Color(255, 255, 255));
@@ -664,9 +872,12 @@ private void hitungHargaTotal() {
                     .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                         .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jPanel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jPanel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addGap(16, 16, 16))
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -687,9 +898,9 @@ private void hitungHargaTotal() {
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(25, 25, 25)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 368, Short.MAX_VALUE)
                 .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(349, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         keranjangIsi.add(jPanel6, java.awt.BorderLayout.CENTER);
@@ -717,16 +928,26 @@ private void hitungHargaTotal() {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        simpanBarangMasuk();
+        if (noBarangMasukDipilih == null) {
+            simpanBarangMasuk();
+        } else {
+            ubahBarangMasuk();
+        }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void tHargaTotalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tHargaTotalActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_tHargaTotalActionPerformed
 
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        // TODO add your handling code here:
+        hapusBarangMasuk();
+    }//GEN-LAST:event_btnHapusActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnHapus;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cBarang;
     private javax.swing.JPanel containerDaftarBarang;
