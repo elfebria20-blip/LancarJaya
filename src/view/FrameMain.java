@@ -485,8 +485,16 @@ public FrameMain(modelPengguna pengguna) {
 
     private void btnTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTransaksiActionPerformed
         // TODO add your handling code here:
-        setMenuAktif(btnTransaksi);
-        tampilkanPanel(new panelTransaksi());
+    setMenuAktif(btnTransaksi);
+
+    if (penggunaLogin == null) {
+        JOptionPane.showMessageDialog(this,
+                "Silakan login terlebih dahulu.");
+        return;
+    }
+
+    tampilkanPanel(new panelTransaksi(penggunaLogin.getId_pengguna()));
+
     }//GEN-LAST:event_btnTransaksiActionPerformed
 
     private void btnCariBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariBarangActionPerformed

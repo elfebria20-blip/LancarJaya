@@ -8,6 +8,9 @@ import java.math.BigDecimal;
 import javax.swing.ButtonGroup;
 import javax.swing.JOptionPane;
 import config.FormatUang;
+import model.modelTransaksi;
+import java.util.ArrayList;
+import java.util.UUID;
 
 /**
  *
@@ -25,17 +28,22 @@ public class PopupBayar extends javax.swing.JDialog {
     private boolean pembayaranBerhasil = false;
 
     private java.util.List<cardKeranjang> daftarKeranjang;
+    private String idPengguna;
 
     /**
      * Creates new form PopupBayar
      */
     public PopupBayar(java.awt.Frame parent, boolean modal,
-            java.util.List<cardKeranjang> keranjang) {
-        super(parent, modal);
-        initComponents();
-        this.daftarKeranjang = keranjang;
-        aturPembayaran();
-    }
+        java.util.List<cardKeranjang> keranjang,
+        String idPengguna) {
+    super(parent, modal);
+    initComponents();
+
+    this.daftarKeranjang = keranjang;
+    this.idPengguna = idPengguna;
+
+    aturPembayaran();
+}
 
     // Mengatur total belanja yang harus dibayar
     public void setTotalBayar(BigDecimal total) {
@@ -135,47 +143,85 @@ public class PopupBayar extends javax.swing.JDialog {
 
     private void prosesPembayaran() {
 
-        try {
-            if (metodePembayaran.equals("QRIS")) {
-                uangDibayar = totalBayar;
-            } else {
-                String nominal = txtNominal.getText().replaceAll("[^0-9]", "");
+    try {
+        if (metodePembayaran.equals("QRIS")) {
+            uangDibayar = totalBayar;
+        } else {
+            String nominal = txtNominal.getText().replaceAll("[^0-9]", "");
 
-                if (nominal.isEmpty()) {
-                    throw new NumberFormatException();
-                }
-
-                uangDibayar = new BigDecimal(nominal);
+            if (nominal.isEmpty()) {
+                throw new NumberFormatException();
             }
 
-            if (uangDibayar.compareTo(totalBayar) < 0) {
-                JOptionPane.showMessageDialog(this,
-                        "Uang pembayaran masih kurang!");
-                return;
-            }
-
-            kembalian = uangDibayar.subtract(totalBayar);
-            pembayaranBerhasil = true;
-
-            PratinjauStruk preview = new PratinjauStruk(daftarKeranjang);
-
-            preview.setDataPembayaran(
-                    totalBayar,
-                    metodePembayaran,
-                    uangDibayar,
-                    kembalian
-            );
-
-            preview.setLocationRelativeTo(null);
-            preview.setVisible(true);
-
-            dispose();
-
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    "Masukkan nominal pembayaran yang valid!");
+            uangDibayar = new BigDecimal(nominal);
         }
+
+        if (uangDibayar.compareTo(totalBayar) < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Uang pembayaran masih kurang!");
+            return;
+        }
+
+        kembalian = uangDibayar.subtract(totalBayar);
+
+        // Menyiapkan detail barang dari keranjang
+        java.util.List<Object[]> detailKeranjang = new ArrayList<>();
+
+        for (cardKeranjang card : daftarKeranjang) {
+            detailKeranjang.add(new Object[]{
+                card.getKodeBarang(),
+                card.getNamaBarang(),
+                card.getJumlah(),
+                card.getHargaBarang(),
+                card.getSubtotal()
+            });
+        }
+
+        // Membuat nomor transaksi
+        String noTransaksi = "TRX-" + UUID.randomUUID()
+                .toString().substring(0, 8).toUpperCase();
+
+        // Menyimpan transaksi ke database
+        modelTransaksi model = new modelTransaksi();
+
+        boolean berhasil = model.simpanTransaksi(
+                noTransaksi,
+                idPengguna,
+                totalBayar,
+                metodePembayaran,
+                uangDibayar,
+                kembalian,
+                detailKeranjang
+        );
+
+        if (!berhasil) {
+            JOptionPane.showMessageDialog(this,
+                    "Transaksi gagal disimpan ke database!");
+            return;
+        }
+
+        // Pembayaran dinyatakan berhasil setelah tersimpan
+        pembayaranBerhasil = true;
+
+        PratinjauStruk preview = new PratinjauStruk(daftarKeranjang);
+
+        preview.setDataPembayaran(
+                totalBayar,
+                metodePembayaran,
+                uangDibayar,
+                kembalian
+        );
+
+        preview.setLocationRelativeTo(null);
+        preview.setVisible(true);
+
+        dispose();
+
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this,
+                "Masukkan nominal pembayaran yang valid!");
     }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -500,9 +546,11 @@ public class PopupBayar extends javax.swing.JDialog {
             @Override
             public void run() {
                 PopupBayar dialog = new PopupBayar(
-                        new javax.swing.JFrame(), true,
-                        new java.util.ArrayList<cardKeranjang>()
-                );
+        new javax.swing.JFrame(),
+        true,
+        new java.util.ArrayList<cardKeranjang>(),
+        ""
+);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

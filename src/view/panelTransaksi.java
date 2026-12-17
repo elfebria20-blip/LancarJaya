@@ -27,6 +27,8 @@ import config.FormatUang;
  * @author macproi52019
  */
 public class panelTransaksi extends javax.swing.JPanel {
+    
+    private String idPengguna;
 
     private DefaultTableModel modelBarang;
     private DefaultTableModel modelKeranjang;
@@ -39,18 +41,20 @@ public class panelTransaksi extends javax.swing.JPanel {
     /**
      * Creates new form PanelTransaksi
      */
-    public panelTransaksi() {
-        initComponents();
+    public panelTransaksi(String idPengguna) {
+    initComponents();
 
-        keranjangContent.setLayout(
-                new javax.swing.BoxLayout(keranjangContent, javax.swing.BoxLayout.Y_AXIS)
-        );
+    this.idPengguna = idPengguna;
 
-        initTable();
-        loadBarang();
-        eventPencarian();
-        eventPilihBarang();
-    }
+    keranjangContent.setLayout(
+            new javax.swing.BoxLayout(keranjangContent, javax.swing.BoxLayout.Y_AXIS)
+    );
+
+    initTable();
+    loadBarang();
+    eventPencarian();
+    eventPilihBarang();
+}
 
     private void initTable() {
 
@@ -571,7 +575,9 @@ public class panelTransaksi extends javax.swing.JPanel {
         java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
 
         component.PopupBayar popup
-                = new component.PopupBayar(parent, true, daftarKeranjang);
+        = new component.PopupBayar(
+                parent, true, daftarKeranjang, idPengguna
+        );
 
         popup.setTotalBayar(total);
         popup.setLocationRelativeTo(null);
