@@ -34,34 +34,34 @@ public class panelLaporan extends javax.swing.JPanel {
     public panelLaporan() {
         initComponents();
 
-        cPeriode.setPreferredSize(new Dimension(277, 180));
+        // Mengatur tanggal awal ke hari ini
+        tPeriode.setDate(new Date());
 
-        // Memuat laporan pertama kali
+        // Menampilkan laporan pertama kali
         loadTable();
 
-        // Memuat ulang ketika jenis laporan berubah
+        // Ketika jenis laporan berubah
         cJenis.addActionListener(e -> loadTable());
 
-        // Memuat ulang ketika tanggal kalender berubah
-        cPeriode.addPropertyChangeListener("calendar",
-                e -> loadTable());
+        // Ketika tanggal berubah
+        tPeriode.addPropertyChangeListener("date", e -> loadTable());
     }
 
     private void loadTable() {
 
-        Date tanggalDipilih = cPeriode.getDate();
+        Date tanggal = tPeriode.getDate();
 
-        if (tanggalDipilih == null) {
+        if (tanggal == null) {
             return;
         }
 
-        // Mengubah tanggal menjadi format database
-        String tanggal = new SimpleDateFormat("yyyy-MM-dd")
-                .format(tanggalDipilih);
+        SimpleDateFormat formatTanggal
+                = new SimpleDateFormat("yyyy-MM-dd");
+
+        String tanggalLaporan = formatTanggal.format(tanggal);
 
         String jenis = cJenis.getSelectedItem().toString();
 
-        // Menentukan judul dan kolom sesuai jenis laporan
         String[] kolom;
 
         switch (jenis) {
@@ -83,8 +83,11 @@ public class panelLaporan extends javax.swing.JPanel {
                 kolom = new String[]{
                     "Tanggal Perubahan",
                     "Kode Barang",
+                    "Nama Barang",
                     "Jenis Perubahan",
-                    "Jumlah"
+                    "Jumlah",
+                    "Stok Sebelum",
+                    "Stok Sesudah"
                 };
                 break;
 
@@ -94,25 +97,27 @@ public class panelLaporan extends javax.swing.JPanel {
                 kolom = new String[]{
                     "Tanggal Masuk",
                     "No. Barang Masuk",
-                    "Kode Barang",
-                    "Total Modal"
+                    "Nama Barang",
+                    "Jumlah",
+                    "Satuan",
+                    "Harga Beli",
+                    "Total Modal",
+                    "Pengguna"
                 };
                 break;
         }
 
-        // Mengambil data dari model
+        // Mengambil data dari model berdasarkan tanggal
         modelLaporan model = new modelLaporan();
 
-        // Parameter ketiga "Semua" berarti tidak membatasi metode pembayaran
         List<Object[]> data = model.rincian(
-                tanggal, jenis, "Semua"
+                tanggalLaporan, jenis, "Semua"
         );
 
         Object[] total = model.total(
-                tanggal, jenis, "Semua"
+                tanggalLaporan, jenis, "Semua"
         );
 
-        // Membuat tabel laporan
         DefaultTableModel tabel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -120,16 +125,41 @@ public class panelLaporan extends javax.swing.JPanel {
             }
         };
 
-        for (Object[] baris : data) {
-            tabel.addRow(baris);
-        }
-
-        tblRincian.setModel(tabel);
-
-        // Format mata uang Rupiah
         NumberFormat rupiah = NumberFormat.getCurrencyInstance(
                 new Locale("id", "ID")
         );
+
+        // Memasukkan data ke tabel
+        for (Object[] baris : data) {
+
+            Object[] barisFormat = baris.clone();
+
+            if (jenis.equals("Penjualan")) {
+
+                barisFormat[0]
+                        = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
+                                .format((Date) barisFormat[0]);
+
+                barisFormat[3]
+                        = rupiah.format((BigDecimal) barisFormat[3]);
+
+            } else if (jenis.equals("Barang Masuk")) {
+
+                barisFormat[0]
+                        = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
+                                .format((Date) barisFormat[0]);
+
+                barisFormat[5]
+                        = rupiah.format((BigDecimal) barisFormat[5]);
+
+                barisFormat[6]
+                        = rupiah.format((BigDecimal) barisFormat[6]);
+            }
+
+            tabel.addRow(barisFormat);
+        }
+
+        tblRincian.setModel(tabel);
 
         BigDecimal pemasukan = total[0] == null
                 ? BigDecimal.ZERO : (BigDecimal) total[0];
@@ -137,10 +167,55 @@ public class panelLaporan extends javax.swing.JPanel {
         BigDecimal pengeluaran = total[1] == null
                 ? BigDecimal.ZERO : (BigDecimal) total[1];
 
-        lblPemasukan.setText(rupiah.format(pemasukan));
-        lblPengeluaran.setText(rupiah.format(pengeluaran));
+        if (jenis.equals("Stok")) {
 
-        // Mengubah judul laporan
+            panelTotalPemasukan.setVisible(true);
+            panelTotalPengeluaran.setVisible(true);
+
+            headerPanel.remove(panelTotalPengeluaran);
+            headerPanel.add(panelTotalPengeluaran,
+                    new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                            370, 50, -1, -1
+                    ));
+
+            lblTotalPemasukan.setText("Jumlah Barang Masuk");
+            lblTotalPengeluaran.setText("Jumlah Barang Terjual");
+
+            lblPemasukan.setText(
+                    pemasukan.stripTrailingZeros().toPlainString()
+            );
+
+            lblPengeluaran.setText(
+                    pengeluaran.stripTrailingZeros().toPlainString()
+            );
+
+        } else if (jenis.equals("Barang Masuk")) {
+
+            panelTotalPemasukan.setVisible(false);
+            panelTotalPengeluaran.setVisible(true);
+
+            headerPanel.remove(panelTotalPengeluaran);
+            headerPanel.add(panelTotalPengeluaran,
+                    new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                            10, 50, -1, -1
+                    ));
+
+            lblTotalPengeluaran.setText("Total Pengeluaran");
+            lblPengeluaran.setText(rupiah.format(pengeluaran));
+
+        } else {
+
+            // Laporan Penjualan hanya menampilkan pemasukan
+            panelTotalPemasukan.setVisible(true);
+            panelTotalPengeluaran.setVisible(false);
+
+            lblTotalPemasukan.setText("Total Pemasukan");
+            lblPemasukan.setText(rupiah.format(pemasukan));
+        }
+
+        headerPanel.revalidate();
+        headerPanel.repaint();
+
         lblJudulDaftar.setText("Laporan " + jenis);
     }
 
@@ -155,11 +230,11 @@ public class panelLaporan extends javax.swing.JPanel {
 
         containerDaftarBarang = new javax.swing.JPanel();
         headerPanel = new javax.swing.JPanel();
-        jPanel5 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
+        panelTotalPemasukan = new javax.swing.JPanel();
+        lblTotalPemasukan = new javax.swing.JLabel();
         lblPemasukan = new javax.swing.JLabel();
-        jPanel6 = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
+        panelTotalPengeluaran = new javax.swing.JPanel();
+        lblTotalPengeluaran = new javax.swing.JLabel();
         lblPengeluaran = new javax.swing.JLabel();
         lblJudulDaftar = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
@@ -168,7 +243,7 @@ public class panelLaporan extends javax.swing.JPanel {
         cJenis = new javax.swing.JComboBox<>();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        cPeriode = new com.toedter.calendar.JCalendar();
+        tPeriode = new com.toedter.calendar.JDateChooser();
         btnUnduh = new javax.swing.JButton();
         jPanel7 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
@@ -193,67 +268,67 @@ public class panelLaporan extends javax.swing.JPanel {
         headerPanel.setPreferredSize(new java.awt.Dimension(500, 130));
         headerPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
+        panelTotalPemasukan.setBackground(new java.awt.Color(255, 255, 255));
 
-        jLabel3.setText("Total Pemasukan");
+        lblTotalPemasukan.setText("Total Pemasukan");
 
         lblPemasukan.setFont(new java.awt.Font("Helvetica Neue", 1, 24)); // NOI18N
         lblPemasukan.setText("Rp 0");
         lblPemasukan.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0));
 
-        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
-        jPanel5.setLayout(jPanel5Layout);
-        jPanel5Layout.setHorizontalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
+        javax.swing.GroupLayout panelTotalPemasukanLayout = new javax.swing.GroupLayout(panelTotalPemasukan);
+        panelTotalPemasukan.setLayout(panelTotalPemasukanLayout);
+        panelTotalPemasukanLayout.setHorizontalGroup(
+            panelTotalPemasukanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelTotalPemasukanLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblPemasukan, javax.swing.GroupLayout.PREFERRED_SIZE, 323, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(panelTotalPemasukanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblPemasukan, javax.swing.GroupLayout.PREFERRED_SIZE, 323, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblTotalPemasukan, javax.swing.GroupLayout.PREFERRED_SIZE, 303, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(15, Short.MAX_VALUE))
         );
-        jPanel5Layout.setVerticalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
+        panelTotalPemasukanLayout.setVerticalGroup(
+            panelTotalPemasukanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelTotalPemasukanLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3)
+                .addComponent(lblTotalPemasukan)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblPemasukan, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
-        headerPanel.add(jPanel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
+        headerPanel.add(panelTotalPemasukan, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
-        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
+        panelTotalPengeluaran.setBackground(new java.awt.Color(255, 255, 255));
 
-        jLabel5.setText("Total Pengeluaran");
+        lblTotalPengeluaran.setText("Total Pengeluaran");
 
         lblPengeluaran.setFont(new java.awt.Font("Helvetica Neue", 1, 24)); // NOI18N
         lblPengeluaran.setText("Rp 0");
         lblPengeluaran.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 0));
 
-        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
-        jPanel6.setLayout(jPanel6Layout);
-        jPanel6Layout.setHorizontalGroup(
-            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel6Layout.createSequentialGroup()
+        javax.swing.GroupLayout panelTotalPengeluaranLayout = new javax.swing.GroupLayout(panelTotalPengeluaran);
+        panelTotalPengeluaran.setLayout(panelTotalPengeluaranLayout);
+        panelTotalPengeluaranLayout.setHorizontalGroup(
+            panelTotalPengeluaranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelTotalPengeluaranLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblPengeluaran, javax.swing.GroupLayout.PREFERRED_SIZE, 323, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(panelTotalPengeluaranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblPengeluaran, javax.swing.GroupLayout.PREFERRED_SIZE, 323, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblTotalPengeluaran, javax.swing.GroupLayout.PREFERRED_SIZE, 311, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(15, Short.MAX_VALUE))
         );
-        jPanel6Layout.setVerticalGroup(
-            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel6Layout.createSequentialGroup()
+        panelTotalPengeluaranLayout.setVerticalGroup(
+            panelTotalPengeluaranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelTotalPengeluaranLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel5)
+                .addComponent(lblTotalPengeluaran)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblPengeluaran, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
-        headerPanel.add(jPanel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 50, -1, -1));
+        headerPanel.add(panelTotalPengeluaran, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 50, -1, -1));
 
         lblJudulDaftar.setBackground(new java.awt.Color(252, 249, 255));
         lblJudulDaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
@@ -299,7 +374,7 @@ public class panelLaporan extends javax.swing.JPanel {
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
 
-        jLabel1.setText("Pilih Periode");
+        jLabel1.setText("Periode");
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -309,7 +384,7 @@ public class panelLaporan extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, 277, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(tPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
@@ -317,9 +392,9 @@ public class panelLaporan extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(cPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(43, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(17, Short.MAX_VALUE))
         );
 
         btnUnduh.setBackground(new java.awt.Color(234, 88, 11));
@@ -335,18 +410,24 @@ public class panelLaporan extends javax.swing.JPanel {
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(42, 42, 42)
+                .addGap(18, 18, 18)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(33, 33, 33)
+                .addGap(18, 18, 18)
                 .addComponent(btnUnduh)
-                .addContainerGap(321, Short.MAX_VALUE))
+                .addContainerGap(386, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                .addComponent(btnUnduh, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(29, 29, 29)
+                        .addComponent(btnUnduh, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jPanel7.setBackground(new java.awt.Color(255, 255, 255));
@@ -392,19 +473,16 @@ public class panelLaporan extends javax.swing.JPanel {
         jPanel7Layout.setHorizontalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(jPanel7Layout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 700, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(28, Short.MAX_VALUE))
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
-                .addContainerGap()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(72, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 545, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(20, 20, 20))
         );
 
         javax.swing.GroupLayout containerDaftarBarangLayout = new javax.swing.GroupLayout(containerDaftarBarang);
@@ -413,10 +491,9 @@ public class panelLaporan extends javax.swing.JPanel {
             containerDaftarBarangLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(containerDaftarBarangLayout.createSequentialGroup()
-                .addGroup(containerDaftarBarangLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 745, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 745, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         containerDaftarBarangLayout.setVerticalGroup(
             containerDaftarBarangLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -475,13 +552,18 @@ public class panelLaporan extends javax.swing.JPanel {
                         "Jenis Laporan : " + cJenis.getSelectedItem()
                 ));
 
-                String tanggal = new SimpleDateFormat("dd-MM-yyyy")
-                        .format(cPeriode.getDate());
+                if (tPeriode.getDate() == null) {
+                    JOptionPane.showMessageDialog(this, "Pilih tanggal laporan terlebih dahulu.");
+                    return;
+                }
+
+                SimpleDateFormat formatPDF = new SimpleDateFormat("dd-MM-yyyy");
+
+                String tanggalLaporan = formatPDF.format(tPeriode.getDate());
 
                 dokumen.add(new com.lowagie.text.Paragraph(
-                        "Tanggal : " + tanggal
+                        "Periode : " + tanggalLaporan
                 ));
-
                 dokumen.add(new com.lowagie.text.Paragraph(" "));
 
                 // Mengambil data dari JTable
@@ -523,16 +605,37 @@ public class panelLaporan extends javax.swing.JPanel {
 
                 dokumen.add(tabel);
 
-                // Ringkasan laporan
+// Ringkasan laporan
                 dokumen.add(new com.lowagie.text.Paragraph(" "));
 
-                dokumen.add(new com.lowagie.text.Paragraph(
-                        lblPemasukan.getText()
-                ));
+                String jenis = cJenis.getSelectedItem().toString();
 
-                dokumen.add(new com.lowagie.text.Paragraph(
-                        lblPengeluaran.getText()
-                ));
+                if (jenis.equals("Penjualan")) {
+
+                    dokumen.add(new com.lowagie.text.Paragraph(
+                            lblTotalPemasukan.getText() + " : "
+                            + lblPemasukan.getText()
+                    ));
+
+                } else if (jenis.equals("Stok")) {
+
+                    dokumen.add(new com.lowagie.text.Paragraph(
+                            lblTotalPemasukan.getText() + " : "
+                            + lblPemasukan.getText()
+                    ));
+
+                    dokumen.add(new com.lowagie.text.Paragraph(
+                            lblTotalPengeluaran.getText() + " : "
+                            + lblPengeluaran.getText()
+                    ));
+
+                } else {
+
+                    dokumen.add(new com.lowagie.text.Paragraph(
+                            lblTotalPengeluaran.getText() + " : "
+                            + lblPengeluaran.getText()
+                    ));
+                }
 
                 dokumen.close();
 
@@ -561,18 +664,13 @@ public class panelLaporan extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnUnduh;
     private javax.swing.JComboBox<String> cJenis;
-    private com.toedter.calendar.JCalendar cPeriode;
     private javax.swing.JPanel containerDaftarBarang;
     private javax.swing.JPanel headerPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
@@ -580,6 +678,11 @@ public class panelLaporan extends javax.swing.JPanel {
     private javax.swing.JLabel lblPemasukan;
     private javax.swing.JLabel lblPengeluaran;
     private javax.swing.JLabel lblRincian;
+    private javax.swing.JLabel lblTotalPemasukan;
+    private javax.swing.JLabel lblTotalPengeluaran;
+    private javax.swing.JPanel panelTotalPemasukan;
+    private javax.swing.JPanel panelTotalPengeluaran;
+    private com.toedter.calendar.JDateChooser tPeriode;
     private javax.swing.JTable tblRincian;
     // End of variables declaration//GEN-END:variables
 }

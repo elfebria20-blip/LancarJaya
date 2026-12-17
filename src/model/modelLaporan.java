@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
 
-
 /**
  *
  * @author macproi52019
@@ -57,117 +56,69 @@ public class modelLaporan {
         }
     }
 
-    // Mengambil rincian laporan berdasarkan tanggal dan jenis
+// Mengambil rincian laporan berdasarkan satu tanggal
     public List<Object[]> rincian(
             String tanggal, String jenis, String metode) {
 
         List<Object[]> daftar = new ArrayList<>();
-        String sql = "";
+        String sql;
 
         if (jenis.equals("Penjualan")) {
-
-            sql = "{CALL sp_laporan_penjualan(?, ?)}";
-
+            sql = "{CALL sp_laporan_penjualan(?)}";
         } else if (jenis.equals("Stok")) {
-
-            sql = "SELECT r.tanggal_perubahan, "
-                    + "r.kode_barang, "
-                    + "b.nama_barang, "
-                    + "r.jenis_perubahan, "
-                    + "r.jumlah, "
-                    + "r.stok_sebelum, "
-                    + "r.stok_sesudah "
-                    + "FROM riwayat_stok r "
-                    + "JOIN barang b "
-                    + "ON b.kode_barang = r.kode_barang "
-                    + "WHERE DATE(r.tanggal_perubahan) = ? "
-                    + "ORDER BY r.tanggal_perubahan ASC";
-
+            sql = "{CALL sp_laporan_stok(?)}";
         } else if (jenis.equals("Barang Masuk")) {
-
-            sql = "SELECT bm.tanggal_masuk, "
-                    + "bm.no_barang_masuk, "
-                    + "b.nama_barang, "
-                    + "bm.jumlah, "
-                    + "bm.satuan, "
-                    + "bm.harga_beli, "
-                    + "(bm.jumlah * bm.harga_beli) AS total_modal, "
-                    + "bm.username "
-                    + "FROM barang_masuk bm "
-                    + "JOIN barang b "
-                    + "ON b.kode_barang = bm.kode_barang "
-                    + "WHERE DATE(bm.tanggal_masuk) = ? "
-                    + "ORDER BY bm.tanggal_masuk ASC";
-
+            sql = "{CALL sp_laporan_barang_masuk(?)}";
         } else {
             return daftar;
         }
 
-        try (Connection conn = koneksi.getConnection()) {
+        try (Connection conn = koneksi.getConnection(); CallableStatement ps = conn.prepareCall(sql)) {
 
-            if (jenis.equals("Penjualan")) {
+            ps.setString(1, tanggal);
 
-                try (CallableStatement ps = conn.prepareCall(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
 
-                    ps.setString(1, tanggal);
-                    ps.setString(2, tanggal);
+                while (rs.next()) {
 
-                    try (ResultSet rs = ps.executeQuery()) {
+                    if (jenis.equals("Penjualan")) {
 
-                        while (rs.next()) {
+                        daftar.add(new Object[]{
+                            rs.getTimestamp("tanggal_transaksi"),
+                            rs.getString("no_transaksi"),
+                            rs.getString("metode_pembayaran"),
+                            rs.getBigDecimal("total_penjualan")
+                        });
 
-                            daftar.add(new Object[]{
-                                rs.getTimestamp("tanggal_transaksi"),
-                                rs.getString("no_transaksi"),
-                                rs.getString("metode_pembayaran"),
-                                rs.getBigDecimal("total_penjualan")
-                            });
-                        }
-                    }
-                }
+                    } else if (jenis.equals("Stok")) {
 
-            } else {
+                        daftar.add(new Object[]{
+                            rs.getTimestamp("tanggal_perubahan"),
+                            rs.getString("kode_barang"),
+                            rs.getString("nama_barang"),
+                            rs.getString("jenis_perubahan"),
+                            rs.getInt("jumlah"),
+                            rs.getInt("stok_sebelum"),
+                            rs.getInt("stok_sesudah")
+                        });
 
-                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    } else {
 
-                    ps.setString(1, tanggal);
-
-                    try (ResultSet rs = ps.executeQuery()) {
-
-                        while (rs.next()) {
-
-                            if (jenis.equals("Stok")) {
-
-                                daftar.add(new Object[]{
-                                    rs.getTimestamp(1),
-                                    rs.getString(2),
-                                    rs.getString(3),
-                                    rs.getString(4),
-                                    rs.getInt(5),
-                                    rs.getInt(6),
-                                    rs.getInt(7)
-                                });
-
-                            } else {
-
-                                daftar.add(new Object[]{
-                                    rs.getTimestamp(1),
-                                    rs.getString(2),
-                                    rs.getString(3),
-                                    rs.getInt(4),
-                                    rs.getString(5),
-                                    rs.getBigDecimal(6),
-                                    rs.getBigDecimal(7),
-                                    rs.getString(8)
-                                });
-                            }
-                        }
+                        daftar.add(new Object[]{
+                            rs.getTimestamp("tanggal_masuk"),
+                            rs.getString("no_barang_masuk"),
+                            rs.getString("nama_barang"),
+                            rs.getInt("jumlah"),
+                            rs.getString("satuan"),
+                            rs.getBigDecimal("harga_beli"),
+                            rs.getBigDecimal("total_modal"),
+                            rs.getString("nama_pengguna")
+                        });
                     }
                 }
             }
 
         } catch (SQLException e) {
-
             System.out.println(
                     "Gagal mengambil laporan: " + e.getMessage()
             );
@@ -176,7 +127,7 @@ public class modelLaporan {
         return daftar;
     }
 
-    // Mengambil total pemasukan dan pengeluaran
+// Mengambil total pemasukan dan pengeluaran berdasarkan satu tanggal
     public Object[] total(
             String tanggal, String jenis, String metode) {
 
@@ -185,7 +136,7 @@ public class modelLaporan {
             BigDecimal.ZERO
         };
 
-        String sql = "";
+        String sql;
 
         if (jenis.equals("Penjualan")) {
 
@@ -221,22 +172,19 @@ public class modelLaporan {
             return hasil;
         }
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, tanggal);
 
             try (ResultSet rs = ps.executeQuery()) {
 
                 if (rs.next()) {
-
                     hasil[0] = rs.getBigDecimal("pemasukan");
                     hasil[1] = rs.getBigDecimal("pengeluaran");
                 }
             }
 
         } catch (SQLException e) {
-
             System.out.println(
                     "Gagal menghitung total: " + e.getMessage()
             );
@@ -244,4 +192,5 @@ public class modelLaporan {
 
         return hasil;
     }
+
 }
