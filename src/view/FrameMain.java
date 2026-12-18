@@ -12,12 +12,10 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Cursor;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 import javax.swing.BorderFactory;
-import javax.swing.UIManager;
 import model.modelPengguna;
+import model.session;
 
 /**
  *
@@ -41,8 +39,9 @@ public FrameMain(modelPengguna pengguna) {
 
     this.penggunaLogin = pengguna;
 
-    aturTampilanModern();
-    tampilkanTanggalJam();
+aturTampilanModern();
+aturHakAkses();
+tampilkanTanggalJam();
 
     if (penggunaLogin != null) {
         lblMasukSebagai.setText(
@@ -50,9 +49,20 @@ public FrameMain(modelPengguna pengguna) {
         );
     }
 
-    setMenuAktif(btnKategori);
-    tampilkanPanel(new panelKategori());
+    if (session.isKasir()) {
+    setMenuAktif(btnTransaksi);
+    tampilkanPanel(new panelTransaksi(penggunaLogin.getId_pengguna()));
+} else {
+   setMenuAktif(btnTransaksi);
 
+if (penggunaLogin != null) {
+    tampilkanPanel(new panelTransaksi(
+            penggunaLogin.getId_pengguna()
+    ));
+} else {
+    tampilkanPanel(new panelKategori());
+}
+}
     setLocationRelativeTo(null);
 }
 
@@ -63,6 +73,17 @@ public FrameMain(modelPengguna pengguna) {
         contentPanel.revalidate();
         contentPanel.repaint();
     }
+    
+    private void aturHakAkses() {
+
+    boolean pemilik = session.isPemilik();
+
+    btnDataBarang.setVisible(pemilik);
+    btnKategori.setVisible(pemilik);
+    btnBarangMasuk.setVisible(pemilik);
+    btnPengguna.setVisible(pemilik);
+    btnLaporan.setVisible(pemilik);
+}
 
     private void tampilkanTanggalJam() {
         Timer timer = new Timer(1000, e -> {
@@ -506,7 +527,16 @@ public FrameMain(modelPengguna pengguna) {
     private void btnDataBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDataBarangActionPerformed
         // TODO add your handling code here:
         setMenuAktif(btnDataBarang);
-        tampilkanPanel(new panelDataBarang());
+
+    if (penggunaLogin == null) {
+        JOptionPane.showMessageDialog(this,
+                "Silakan login terlebih dahulu!");
+        return;
+    }
+
+    tampilkanPanel(new panelDataBarang(
+            penggunaLogin.getId_pengguna()
+    ));
     }//GEN-LAST:event_btnDataBarangActionPerformed
 
     private void btnKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKategoriActionPerformed

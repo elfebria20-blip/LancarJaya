@@ -4,8 +4,6 @@
  */
 package component;
 
-import component.cardKeranjang;
-import component.cardStruk;
 import java.util.List;
 import config.FormatUang;
 import java.math.BigDecimal;
@@ -17,6 +15,8 @@ import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.awt.Dimension;
 import javax.swing.JOptionPane;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -29,8 +29,22 @@ public class PratinjauStruk extends javax.swing.JDialog {
     /**
      * Creates new form PopupBayar
      */
-    public PratinjauStruk(List<cardKeranjang> keranjang) {
-        initComponents();
+   public PratinjauStruk(
+        List<cardKeranjang> keranjang,
+        String noTransaksi,
+        String namaKasir) {
+    initComponents();
+
+    lblNoTransaksi.setText(noTransaksi);
+    
+    lblNamaKasir.setText(namaKasir);
+
+    LocalDateTime sekarang = LocalDateTime.now();
+
+    DateTimeFormatter formatTanggal =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy | HH.mm");
+
+    lblTanggalWaktu.setText(sekarang.format(formatTanggal));
 
         strukContent.removeAll();
         strukContent.setLayout(new javax.swing.BoxLayout(
@@ -93,10 +107,10 @@ public class PratinjauStruk extends javax.swing.JDialog {
         jPanel5 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        lblNoTransaksi = new javax.swing.JLabel();
+        lblTanggalWaktu = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
+        lblNamaKasir = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         strukContent = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
@@ -250,14 +264,14 @@ public class PratinjauStruk extends javax.swing.JDialog {
         jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel3.setText("-----------------------------------------------------------------------");
 
-        jLabel4.setText("TRX-2026-0001");
+        lblNoTransaksi.setText("TRX-2026-0001");
 
-        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel5.setText("22-10-2026 | 10.15");
+        lblTanggalWaktu.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        lblTanggalWaktu.setText("22-10-2026 | 10.15");
 
         jLabel6.setText("Kasir :");
 
-        jLabel7.setText("Kasir01");
+        lblNamaKasir.setText("Kasir01");
 
         jLabel8.setForeground(new java.awt.Color(153, 153, 153));
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -269,13 +283,13 @@ public class PratinjauStruk extends javax.swing.JDialog {
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel9Layout.createSequentialGroup()
-                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblNoTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(31, 31, 31)
-                .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(lblTanggalWaktu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel9Layout.createSequentialGroup()
                 .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 205, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblNamaKasir, javax.swing.GroupLayout.PREFERRED_SIZE, 205, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
             .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
@@ -285,12 +299,12 @@ public class PratinjauStruk extends javax.swing.JDialog {
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 8, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(jLabel5))
+                    .addComponent(lblNoTransaksi)
+                    .addComponent(lblTanggalWaktu))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(jLabel7))
+                    .addComponent(lblNamaKasir))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 7, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 6, Short.MAX_VALUE))
@@ -305,7 +319,6 @@ public class PratinjauStruk extends javax.swing.JDialog {
         jPanel10.setBackground(new java.awt.Color(255, 255, 255));
 
         jPanel11.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel11.setBounds(new java.awt.Rectangle(0, 0, 0, 0));
 
         jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel9.setText("---------------------------------------------------------------------");
@@ -455,6 +468,15 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private void btnCetakActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakActionPerformed
         // TODO add your handling code here:
 
+    // Periksa apakah printer tersedia
+    if (PrinterJob.lookupPrintServices().length == 0) {
+        JOptionPane.showMessageDialog(this,
+                "Printer belum tersedia. Silakan hubungkan printer terlebih dahulu!",
+                "Printer Tidak Ditemukan",
+                JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
     PrinterJob printerJob = PrinterJob.getPrinterJob();
 
     printerJob.setJobName("Struk Toko Lancar Jaya");
@@ -552,8 +574,10 @@ public class PratinjauStruk extends javax.swing.JDialog {
             @Override
             public void run() {
                 PratinjauStruk dialog = new PratinjauStruk(
-                        new java.util.ArrayList<cardKeranjang>()
-                );
+        new java.util.ArrayList<cardKeranjang>(),
+        "TRX-TEST",
+        "Kasir Test"
+);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
@@ -576,10 +600,7 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
@@ -597,6 +618,9 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblInfo;
     private javax.swing.JLabel lblNama;
+    private javax.swing.JLabel lblNamaKasir;
+    private javax.swing.JLabel lblNoTransaksi;
+    private javax.swing.JLabel lblTanggalWaktu;
     private javax.swing.JPanel popupStruk;
     private javax.swing.JPanel printStruk;
     private javax.swing.JLabel stkBayar;

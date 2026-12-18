@@ -4,20 +4,13 @@
  */
 package view;
 
-import java.awt.Image;
-import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import model.modelPengguna;
 import com.formdev.flatlaf.FlatLightLaf;
-import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
-import java.awt.Insets;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
-import javax.swing.JOptionPane;
-import javax.swing.JPasswordField;
-import javax.swing.UIManager;
+import model.session;
 
 /**
  *
@@ -326,14 +319,24 @@ public class FrameLogin extends javax.swing.JFrame {
 
 if (berhasil) {
     String roleDipilih = cRole.getSelectedItem().toString();
+    String roleDatabase = pengguna.getPeran();
 
-    if (!pengguna.getPeran().equalsIgnoreCase(roleDipilih)) {
+    boolean roleSesuai = roleDipilih.equalsIgnoreCase(roleDatabase)
+            || (roleDipilih.equalsIgnoreCase("Pemilik Toko")
+            && roleDatabase.equalsIgnoreCase("Pemilik"));
+
+    if (!roleSesuai) {
         JOptionPane.showMessageDialog(
                 this,
                 "Role tidak sesuai dengan akun pengguna!"
         );
         return;
     }
+
+    session.idPengguna = pengguna.getId_pengguna();
+    session.namaPengguna = pengguna.getNama_pengguna();
+    session.username = pengguna.getUsername();
+    session.role = pengguna.getPeran();
 
     new FrameMain(pengguna).setVisible(true);
     dispose();
@@ -344,6 +347,8 @@ if (berhasil) {
             "Username atau Password Salah"
     );
 }
+
+
 
     }//GEN-LAST:event_btnLoginActionPerformed
 

@@ -39,7 +39,8 @@ public class modelLaporan {
                 "Jenis Perubahan",
                 "Jumlah",
                 "Stok Sebelum",
-                "Stok Sesudah"
+                "Stok Sesudah",
+                "Status"
             };
 
         } else {
@@ -56,7 +57,7 @@ public class modelLaporan {
         }
     }
 
-// Mengambil rincian laporan berdasarkan satu tanggal
+    // Mengambil rincian laporan berdasarkan satu tanggal
     public List<Object[]> rincian(
             String tanggal, String jenis, String metode) {
 
@@ -73,7 +74,8 @@ public class modelLaporan {
             return daftar;
         }
 
-        try (Connection conn = koneksi.getConnection(); CallableStatement ps = conn.prepareCall(sql)) {
+        try (Connection conn = koneksi.getConnection();
+             CallableStatement ps = conn.prepareCall(sql)) {
 
             ps.setString(1, tanggal);
 
@@ -99,21 +101,23 @@ public class modelLaporan {
                             rs.getString("jenis_perubahan"),
                             rs.getInt("jumlah"),
                             rs.getInt("stok_sebelum"),
-                            rs.getInt("stok_sesudah")
+                            rs.getInt("stok_sesudah"),
+                            rs.getString("status_stok")
                         });
 
                     } else {
 
                         daftar.add(new Object[]{
-                            rs.getTimestamp("tanggal_masuk"),
-                            rs.getString("no_barang_masuk"),
-                            rs.getString("nama_barang"),
-                            rs.getInt("jumlah"),
-                            rs.getString("satuan"),
-                            rs.getBigDecimal("harga_beli"),
-                            rs.getBigDecimal("total_modal"),
-                            rs.getString("nama_pengguna")
-                        });
+    rs.getTimestamp("tanggal_masuk"),
+    rs.getString("no_barang_masuk"),
+    rs.getString("kode_barang"),
+    rs.getString("nama_barang"),
+    rs.getInt("jumlah"),
+    rs.getString("satuan"),
+    rs.getBigDecimal("harga_beli"),
+    rs.getBigDecimal("total_modal"),
+    rs.getString("nama_pengguna")
+});
                     }
                 }
             }
@@ -127,7 +131,7 @@ public class modelLaporan {
         return daftar;
     }
 
-// Mengambil total pemasukan dan pengeluaran berdasarkan satu tanggal
+    // Mengambil total pemasukan dan pengeluaran berdasarkan satu tanggal
     public Object[] total(
             String tanggal, String jenis, String metode) {
 
@@ -172,7 +176,8 @@ public class modelLaporan {
             return hasil;
         }
 
-        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, tanggal);
 
@@ -192,5 +197,4 @@ public class modelLaporan {
 
         return hasil;
     }
-
 }

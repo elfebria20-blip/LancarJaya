@@ -29,6 +29,8 @@ import config.FormatUang;
 public class panelTransaksi extends javax.swing.JPanel {
     
     private String idPengguna;
+    
+    private String noTransaksi;
 
     private DefaultTableModel modelBarang;
     private DefaultTableModel modelKeranjang;
@@ -173,6 +175,17 @@ public class panelTransaksi extends javax.swing.JPanel {
 
         String kode = tblBarang.getValueAt(row, 0).toString();
         String nama = tblBarang.getValueAt(row, 1).toString();
+        
+        // Membuat nomor transaksi saat barang pertama ditambahkan
+if (noTransaksi == null) {
+    noTransaksi = "TRX-" +
+            java.util.UUID.randomUUID()
+                    .toString()
+                    .substring(0, 8)
+                    .toUpperCase();
+
+    lblNoTransaksi.setText(noTransaksi);
+}
 
         BigDecimal harga = new BigDecimal(
                 tblBarang.getValueAt(row, 4).toString()
@@ -194,16 +207,19 @@ public class panelTransaksi extends javax.swing.JPanel {
         // Aksi ketika jumlah barang berubah
         card.setAksiJumlah(() -> hitungTotalKeranjang());
 
-        // Aksi ketika tombol hapus diklik
         card.setAksiHapus(() -> {
-            daftarKeranjang.remove(card);
-            keranjangContent.remove(card);
+    daftarKeranjang.remove(card);
+    keranjangContent.remove(card);
+    keranjangContent.revalidate();
+    keranjangContent.repaint();
 
-            keranjangContent.revalidate();
-            keranjangContent.repaint();
+    if (daftarKeranjang.isEmpty()) {
+        noTransaksi = null;
+        lblNoTransaksi.setText("");
+    }
 
-            hitungTotalKeranjang();
-        });
+    hitungTotalKeranjang();
+});
 
         // Memasukkan card ke panel keranjang
         daftarKeranjang.add(card);
@@ -429,7 +445,9 @@ public class panelTransaksi extends javax.swing.JPanel {
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(lblNoTransaksi, javax.swing.GroupLayout.DEFAULT_SIZE, 163, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(lblNoTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -443,7 +461,7 @@ public class panelTransaksi extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 140, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 171, Short.MAX_VALUE)
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(17, 17, 17))
         );
@@ -475,6 +493,7 @@ public class panelTransaksi extends javax.swing.JPanel {
         btnBayar.setBackground(new java.awt.Color(0, 102, 102));
         btnBayar.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
         btnBayar.setForeground(new java.awt.Color(255, 255, 255));
+        btnBayar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-payment-20.png"))); // NOI18N
         btnBayar.setText("Bayar");
         btnBayar.addActionListener(this::btnBayarActionPerformed);
 
@@ -546,11 +565,13 @@ public class panelTransaksi extends javax.swing.JPanel {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 609, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
             .addComponent(containerKeranjang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 1025, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
+
+        containerDaftarBarang.getAccessibleContext().setAccessibleName("");
     }// </editor-fold>//GEN-END:initComponents
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
@@ -576,7 +597,7 @@ public class panelTransaksi extends javax.swing.JPanel {
 
         component.PopupBayar popup
         = new component.PopupBayar(
-                parent, true, daftarKeranjang, idPengguna
+                parent, true, daftarKeranjang, idPengguna, noTransaksi
         );
 
         popup.setTotalBayar(total);
@@ -593,6 +614,17 @@ public class panelTransaksi extends javax.swing.JPanel {
                     + "\nDibayar: " + FormatUang.formatRupiah(popup.getUangDibayar())
                     + "\nKembalian: " + FormatUang.formatRupiah(popup.getKembalian())
             );
+            
+            daftarKeranjang.clear();
+
+keranjangContent.removeAll();
+keranjangContent.revalidate();
+keranjangContent.repaint();
+
+noTransaksi = null;
+lblNoTransaksi.setText("");
+
+hitungTotalKeranjang();
         }
 
     }//GEN-LAST:event_btnBayarActionPerformed

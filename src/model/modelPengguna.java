@@ -244,6 +244,30 @@ public void setId_pengguna(String id_pengguna) {
 
         return daftar;
     }
+    
+    public String getNamaPenggunaById(String idPengguna) {
+
+    String sql = "SELECT nama_pengguna FROM pengguna "
+            + "WHERE id_pengguna = ?";
+
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, idPengguna);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getString("nama_pengguna");
+            }
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Gagal mengambil nama pengguna: "
+                + e.getMessage());
+    }
+
+    return "Tidak diketahui";
+}
 
     // LOGIN
 

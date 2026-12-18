@@ -10,7 +10,11 @@ import javax.swing.JOptionPane;
 import config.FormatUang;
 import model.modelTransaksi;
 import java.util.ArrayList;
-import java.util.UUID;
+import model.modelPengguna;
+import java.awt.Image;
+import model.MetodePembayaran;
+import model.PembayaranTunai;
+import model.PembayaranQris;
 
 /**
  *
@@ -25,26 +29,35 @@ public class PopupBayar extends javax.swing.JDialog {
     private BigDecimal kembalian = BigDecimal.ZERO;
 
     private String metodePembayaran = "Tunai";
+    private MetodePembayaran pembayaranAktif = new PembayaranTunai();
     private boolean pembayaranBerhasil = false;
 
     private java.util.List<cardKeranjang> daftarKeranjang;
     private String idPengguna;
-
+    private String noTransaksi;
+    private javax.swing.JPanel panelQris;
+    
+    private javax.swing.JPanel panelTunai;
+private javax.swing.JPanel panelKonten;
+private java.awt.CardLayout layoutMetode;
     /**
      * Creates new form PopupBayar
      */
     public PopupBayar(java.awt.Frame parent, boolean modal,
         java.util.List<cardKeranjang> keranjang,
-        String idPengguna) {
+        String idPengguna, String noTransaksi) {
+
     super(parent, modal);
     initComponents();
+buatPanelQris();
+buatPanelMetode();
 
     this.daftarKeranjang = keranjang;
     this.idPengguna = idPengguna;
+    this.noTransaksi = noTransaksi;
 
     aturPembayaran();
 }
-
     // Mengatur total belanja yang harus dibayar
     public void setTotalBayar(BigDecimal total) {
         totalBayar = total;
@@ -77,25 +90,24 @@ public class PopupBayar extends javax.swing.JDialog {
         return metodePembayaran;
     }
 
-// Menghitung kembalian
-    private void hitungKembalian() {
-        try {
-            String nominal = txtNominal.getText().replaceAll("[^0-9]", "");
+private void hitungKembalian() {
+    try {
+        String nominal = txtNominal.getText()
+                .replaceAll("[^0-9]", "");
 
-            BigDecimal bayar = nominal.isEmpty()
-                    ? BigDecimal.ZERO : new BigDecimal(nominal);
+        BigDecimal bayar = nominal.isEmpty()
+                ? BigDecimal.ZERO
+                : new BigDecimal(nominal);
 
-            BigDecimal hasil = bayar.subtract(totalBayar);
+        kembalian = pembayaranAktif.hitungKembalian(totalBayar, bayar);
 
-            lblKembalian.setText(
-                    FormatUang.formatRupiah(hasil.max(BigDecimal.ZERO))
-            );
+        lblKembalian.setText(FormatUang.formatRupiah(kembalian));
 
-        } catch (Exception e) {
-            lblKembalian.setText(FormatUang.formatRupiah(BigDecimal.ZERO));
-        }
+    } catch (Exception e) {
+        kembalian = BigDecimal.ZERO;
+        lblKembalian.setText(FormatUang.formatRupiah(kembalian));
     }
-
+}
     private void aturPembayaran() {
 
         // Membuat pilihan Tunai dan QRIS hanya bisa dipilih satu
@@ -108,18 +120,24 @@ public class PopupBayar extends javax.swing.JDialog {
         // Pilihan pembayaran Tunai
         btnTunai.addActionListener(e -> {
             metodePembayaran = "Tunai";
+            pembayaranAktif = new PembayaranTunai();
+             tampilkanMetode("TUNAI");
             txtNominal.setEnabled(true);
-            txtNominal.setText(totalBayar.toPlainString());
+            txtNominal.setText(totalBayar.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());
             hitungKembalian();
+           
         });
 
         // Pilihan pembayaran QRIS
         btnQris.addActionListener(e -> {
-            metodePembayaran = "QRIS";
-            txtNominal.setText(totalBayar.toPlainString());
-            txtNominal.setEnabled(false);
-            hitungKembalian();
-        });
+    metodePembayaran = "QRIS";
+    pembayaranAktif = new PembayaranQris();
+      tampilkanMetode("QRIS");
+    txtNominal.setText(totalBayar.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());
+    txtNominal.setEnabled(false);
+    hitungKembalian();
+  
+});
 
         // Menghitung kembalian ketika nominal diubah
         txtNominal.getDocument().addDocumentListener(
@@ -140,31 +158,140 @@ public class PopupBayar extends javax.swing.JDialog {
             }
         });
     }
+    
+    private void buatPanelQris() {
+    panelQris = new javax.swing.JPanel(
+            new java.awt.BorderLayout());
 
-    private void prosesPembayaran() {
+    panelQris.setBackground(new java.awt.Color(248, 248, 248));
+    panelQris.setBorder(
+            javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+    javax.swing.ImageIcon icon = new javax.swing.ImageIcon(
+            getClass().getResource("/view/icon/qris-lancar-jaya.png"));
+
+   int lebar = 380;
+int tinggi = (icon.getIconHeight() * lebar)
+        / icon.getIconWidth();
+
+Image gambar = icon.getImage().getScaledInstance(
+        lebar, tinggi, Image.SCALE_SMOOTH);
+
+    javax.swing.JLabel lblQris = new javax.swing.JLabel(
+            new javax.swing.ImageIcon(gambar));
+
+    lblQris.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+    javax.swing.JLabel lblPesan = new javax.swing.JLabel(
+            "Scan QRIS GoPay untuk melakukan pembayaran",
+            javax.swing.SwingConstants.CENTER);
+
+    lblPesan.setFont(new java.awt.Font(
+            "Plus Jakarta Sans", java.awt.Font.PLAIN, 12));
+
+    panelQris.add(lblQris, java.awt.BorderLayout.CENTER);
+    panelQris.add(lblPesan, java.awt.BorderLayout.SOUTH);
+}
+    private void buatPanelMetode() {
+    layoutMetode = new java.awt.CardLayout();
+
+    panelKonten = new javax.swing.JPanel(layoutMetode);
+    panelTunai = new javax.swing.JPanel();
+
+    panelTunai.setLayout(new javax.swing.BoxLayout(
+            panelTunai, javax.swing.BoxLayout.Y_AXIS));
+
+    panelTunai.setBackground(panelJumlahPembayaran.getBackground());
+    lblJumlahPembayaran.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+
+    panelTunai.add(lblJumlahPembayaran);
+panelTunai.add(javax.swing.Box.createVerticalStrut(8));
+
+panelInput.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+panelTunai.add(panelInput);
+
+panelTunai.add(javax.swing.Box.createVerticalStrut(8));
+panelKembalian.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+panelTunai.add(panelKembalian);
+
+    panelKonten.add(panelTunai, "TUNAI");
+    panelKonten.add(panelQris, "QRIS");
+
+    panelJumlahPembayaran.removeAll();
+    panelJumlahPembayaran.setLayout(new java.awt.BorderLayout());
+    panelJumlahPembayaran.add(panelKonten, java.awt.BorderLayout.CENTER);
+
+    layoutMetode.show(panelKonten, "TUNAI");
+
+    panelJumlahPembayaran.revalidate();
+    panelJumlahPembayaran.repaint();
+}
+    
+    private void tampilkanMetode(String metode) {
+    layoutMetode.show(panelKonten, metode);
+
+    panelKonten.revalidate();
+    panelKonten.repaint();
+}
+
+    
+
+private void prosesPembayaran() {
 
     try {
-        if (metodePembayaran.equals("QRIS")) {
-            uangDibayar = totalBayar;
-        } else {
-            String nominal = txtNominal.getText().replaceAll("[^0-9]", "");
-
-            if (nominal.isEmpty()) {
-                throw new NumberFormatException();
-            }
-
-            uangDibayar = new BigDecimal(nominal);
-        }
-
-        if (uangDibayar.compareTo(totalBayar) < 0) {
+        if (totalBayar == null || totalBayar.compareTo(BigDecimal.ZERO) <= 0) {
             JOptionPane.showMessageDialog(this,
-                    "Uang pembayaran masih kurang!");
+                    "Total pembayaran tidak valid!");
             return;
         }
 
-        kembalian = uangDibayar.subtract(totalBayar);
+        if (metodePembayaran.equals("QRIS")) {
 
-        // Menyiapkan detail barang dari keranjang
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                    this,
+                    "Apakah pembayaran QRIS sebesar "
+                    + FormatUang.formatRupiah(totalBayar)
+                    + " sudah diterima dan berhasil diverifikasi?",
+                    "Konfirmasi Pembayaran QRIS",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (konfirmasi != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            uangDibayar = totalBayar;
+            kembalian = BigDecimal.ZERO;
+
+        } else {
+
+            String nominal = txtNominal.getText().trim()
+                    .replaceAll("[^0-9]", "");
+
+            if (nominal.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Masukkan nominal pembayaran!");
+                return;
+            }
+
+            uangDibayar = new BigDecimal(nominal);
+
+            if (uangDibayar.compareTo(BigDecimal.ZERO) <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Nominal pembayaran harus lebih dari Rp0!");
+                return;
+            }
+
+            if (uangDibayar.compareTo(totalBayar) < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Uang pembayaran masih kurang!");
+                return;
+            }
+
+            kembalian = uangDibayar.subtract(totalBayar);
+        }
+
         java.util.List<Object[]> detailKeranjang = new ArrayList<>();
 
         for (cardKeranjang card : daftarKeranjang) {
@@ -177,11 +304,6 @@ public class PopupBayar extends javax.swing.JDialog {
             });
         }
 
-        // Membuat nomor transaksi
-        String noTransaksi = "TRX-" + UUID.randomUUID()
-                .toString().substring(0, 8).toUpperCase();
-
-        // Menyimpan transaksi ke database
         modelTransaksi model = new modelTransaksi();
 
         boolean berhasil = model.simpanTransaksi(
@@ -200,10 +322,16 @@ public class PopupBayar extends javax.swing.JDialog {
             return;
         }
 
-        // Pembayaran dinyatakan berhasil setelah tersimpan
         pembayaranBerhasil = true;
 
-        PratinjauStruk preview = new PratinjauStruk(daftarKeranjang);
+        modelPengguna penggunaModel = new modelPengguna();
+        String namaKasir = penggunaModel.getNamaPenggunaById(idPengguna);
+
+        PratinjauStruk preview = new PratinjauStruk(
+                daftarKeranjang,
+                noTransaksi,
+                namaKasir
+        );
 
         preview.setDataPembayaran(
                 totalBayar,
@@ -222,6 +350,7 @@ public class PopupBayar extends javax.swing.JDialog {
                 "Masukkan nominal pembayaran yang valid!");
     }
 }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -243,11 +372,11 @@ public class PopupBayar extends javax.swing.JDialog {
         btnTunai = new javax.swing.JToggleButton();
         btnQris = new javax.swing.JToggleButton();
         jLabel5 = new javax.swing.JLabel();
-        jPanel3 = new javax.swing.JPanel();
+        panelJumlahPembayaran = new javax.swing.JPanel();
         panelInput = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         txtNominal = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
+        lblJumlahPembayaran = new javax.swing.JLabel();
         panelKembalian = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         lblKembalian = new javax.swing.JLabel();
@@ -369,7 +498,7 @@ public class PopupBayar extends javax.swing.JDialog {
                 .addGap(0, 0, 0))
         );
 
-        jPanel3.setBackground(new java.awt.Color(255, 255, 255));
+        panelJumlahPembayaran.setBackground(new java.awt.Color(255, 255, 255));
 
         panelInput.setBackground(new java.awt.Color(255, 255, 255));
         panelInput.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
@@ -398,8 +527,8 @@ public class PopupBayar extends javax.swing.JDialog {
             .addComponent(txtNominal, javax.swing.GroupLayout.DEFAULT_SIZE, 48, Short.MAX_VALUE)
         );
 
-        jLabel4.setFont(new java.awt.Font("Helvetica Neue", 0, 14)); // NOI18N
-        jLabel4.setText("Jumlah Pembayaran");
+        lblJumlahPembayaran.setFont(new java.awt.Font("Helvetica Neue", 0, 14)); // NOI18N
+        lblJumlahPembayaran.setText("Jumlah Pembayaran");
 
         panelKembalian.setBackground(new java.awt.Color(244, 242, 255));
         panelKembalian.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
@@ -429,22 +558,22 @@ public class PopupBayar extends javax.swing.JDialog {
             .addComponent(lblKembalian, javax.swing.GroupLayout.DEFAULT_SIZE, 48, Short.MAX_VALUE)
         );
 
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
+        javax.swing.GroupLayout panelJumlahPembayaranLayout = new javax.swing.GroupLayout(panelJumlahPembayaran);
+        panelJumlahPembayaran.setLayout(panelJumlahPembayaranLayout);
+        panelJumlahPembayaranLayout.setHorizontalGroup(
+            panelJumlahPembayaranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelJumlahPembayaranLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblJumlahPembayaran, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
             .addComponent(panelInput, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(panelKembalian, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+        panelJumlahPembayaranLayout.setVerticalGroup(
+            panelJumlahPembayaranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelJumlahPembayaranLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel4)
+                .addComponent(lblJumlahPembayaran)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(panelInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -488,7 +617,7 @@ public class PopupBayar extends javax.swing.JDialog {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(panelHitung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(panelJumlahPembayaran, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(
@@ -496,7 +625,7 @@ public class PopupBayar extends javax.swing.JDialog {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addComponent(panelHitung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(panelJumlahPembayaran, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
@@ -549,7 +678,8 @@ public class PopupBayar extends javax.swing.JDialog {
         new javax.swing.JFrame(),
         true,
         new java.util.ArrayList<cardKeranjang>(),
-        ""
+        "",
+        "TRX-TEST"
 );
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
@@ -570,18 +700,18 @@ public class PopupBayar extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
+    private javax.swing.JLabel lblJumlahPembayaran;
     private javax.swing.JLabel lblKembalian;
     private javax.swing.JPanel panelHitung;
     private javax.swing.JPanel panelInput;
+    private javax.swing.JPanel panelJumlahPembayaran;
     private javax.swing.JPanel panelKembalian;
     private javax.swing.JPanel popupBayar;
     private javax.swing.JTextField txtNominal;

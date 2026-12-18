@@ -384,14 +384,14 @@
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Component id="jLabel3" max="32767" attributes="0"/>
                                           <Group type="102" alignment="0" attributes="0">
-                                              <Component id="jLabel4" min="-2" pref="115" max="-2" attributes="0"/>
+                                              <Component id="lblNoTransaksi" min="-2" pref="115" max="-2" attributes="0"/>
                                               <EmptySpace min="-2" pref="31" max="-2" attributes="0"/>
-                                              <Component id="jLabel5" max="32767" attributes="0"/>
+                                              <Component id="lblTanggalWaktu" max="32767" attributes="0"/>
                                           </Group>
                                           <Group type="102" attributes="0">
                                               <Component id="jLabel6" min="-2" pref="47" max="-2" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
-                                              <Component id="jLabel7" min="-2" pref="205" max="-2" attributes="0"/>
+                                              <Component id="lblNamaKasir" min="-2" pref="205" max="-2" attributes="0"/>
                                               <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                                           </Group>
                                           <Component id="jLabel8" alignment="0" max="32767" attributes="0"/>
@@ -403,13 +403,13 @@
                                               <Component id="jLabel3" min="-2" pref="8" max="-2" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
                                               <Group type="103" groupAlignment="3" attributes="0">
-                                                  <Component id="jLabel4" alignment="3" min="-2" max="-2" attributes="0"/>
-                                                  <Component id="jLabel5" alignment="3" min="-2" max="-2" attributes="0"/>
+                                                  <Component id="lblNoTransaksi" alignment="3" min="-2" max="-2" attributes="0"/>
+                                                  <Component id="lblTanggalWaktu" alignment="3" min="-2" max="-2" attributes="0"/>
                                               </Group>
                                               <EmptySpace max="-2" attributes="0"/>
                                               <Group type="103" groupAlignment="3" attributes="0">
                                                   <Component id="jLabel6" alignment="3" min="-2" max="-2" attributes="0"/>
-                                                  <Component id="jLabel7" alignment="3" min="-2" max="-2" attributes="0"/>
+                                                  <Component id="lblNamaKasir" alignment="3" min="-2" max="-2" attributes="0"/>
                                               </Group>
                                               <EmptySpace max="-2" attributes="0"/>
                                               <Component id="jLabel8" min="-2" pref="7" max="-2" attributes="0"/>
@@ -428,12 +428,12 @@
                                         <Property name="text" type="java.lang.String" value="-----------------------------------------------------------------------"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel4">
+                                    <Component class="javax.swing.JLabel" name="lblNoTransaksi">
                                       <Properties>
                                         <Property name="text" type="java.lang.String" value="TRX-2026-0001"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel5">
+                                    <Component class="javax.swing.JLabel" name="lblTanggalWaktu">
                                       <Properties>
                                         <Property name="horizontalAlignment" type="int" value="11"/>
                                         <Property name="text" type="java.lang.String" value="22-10-2026 | 10.15"/>
@@ -444,7 +444,7 @@
                                         <Property name="text" type="java.lang.String" value="Kasir :"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel7">
+                                    <Component class="javax.swing.JLabel" name="lblNamaKasir">
                                       <Properties>
                                         <Property name="text" type="java.lang.String" value="Kasir01"/>
                                       </Properties>
@@ -513,9 +513,6 @@
                                       <Properties>
                                         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                           <Color blue="ff" green="ff" red="ff" type="rgb"/>
-                                        </Property>
-                                        <Property name="bounds" type="java.awt.Rectangle" editor="org.netbeans.beaninfo.editors.RectangleEditor">
-                                          <Rectangle value="[0, 0, 0, 0]"/>
                                         </Property>
                                       </Properties>
 

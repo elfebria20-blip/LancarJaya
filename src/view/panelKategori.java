@@ -21,31 +21,38 @@ import java.util.UUID;
 public class panelKategori extends javax.swing.JPanel {
 
     private String kodeKategoriDipilih = null;
+private String statusKategoriDipilih = "Aktif";
 
     /**
      * Creates new form PanelTransaksi
      */
     public panelKategori() {
-        initComponents();
-        tKodeKategori.setEditable(false);
-        loadTable();
-        resetForm();
-    }
+    initComponents();
+
+    btnNonaktifkan.addActionListener(this::btnNonaktifkanActionPerformed);
+
+    tKodeKategori.setEditable(false);
+    loadTable();
+    resetForm();
+}
     
-    void loadTable() {
+   private void loadTable() {
     DefaultTableModel tabel = new DefaultTableModel();
 
     tabel.addColumn("Kode Kategori");
-    tabel.addColumn("Nama Kategori");
+tabel.addColumn("Nama Kategori");
+tabel.addColumn("Status");
 
     modelKategori kategori = new modelKategori();
     List<modelKategori> daftar = kategori.tampilSemua();
 
     for (modelKategori data : daftar) {
         Object[] baris = {
-            data.getKode_kategori(),
-            data.getNama_kategori()
-        };
+    data.getKode_kategori(),
+    data.getNama_kategori(),
+    data.getStatus_kategori()
+};
+       
 
         tabel.addRow(baris);
     }
@@ -74,14 +81,16 @@ public class panelKategori extends javax.swing.JPanel {
 
     return String.format("KTG%02d", nomorTerbesar + 1);
 }
-    void resetForm() {
+   private void resetForm() {
     tKodeKategori.setText(generateKodeKategori());
     tNamaKategori.setText("");
 
     kodeKategoriDipilih = null;
+    statusKategoriDipilih = "Aktif";
 
     lblTambahKategori.setText("Tambah Kategori");
     btnSimpanKategori.setText("Simpan Kategori");
+    btnNonaktifkan.setText("Nonaktifkan");
 
     tNamaKategori.requestFocus();
 }
@@ -116,6 +125,7 @@ public class panelKategori extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         btnSimpanKategori = new javax.swing.JButton();
         btnBatalKategori = new javax.swing.JButton();
+        btnNonaktifkan = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(252, 249, 255));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -212,7 +222,7 @@ public class panelKategori extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(lblTambahKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 251, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 236, Short.MAX_VALUE)
                 .addComponent(tID)
                 .addGap(15, 15, 15))
         );
@@ -242,8 +252,8 @@ public class panelKategori extends javax.swing.JPanel {
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(tKodeKategori)
-                .addContainerGap())
+                .addComponent(tKodeKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 423, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -264,8 +274,8 @@ public class panelKategori extends javax.swing.JPanel {
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(tNamaKategori, javax.swing.GroupLayout.DEFAULT_SIZE, 433, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(tNamaKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 422, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel18Layout.setVerticalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -282,9 +292,13 @@ public class panelKategori extends javax.swing.JPanel {
         btnSimpanKategori.setText("Simpan Perubahan");
         btnSimpanKategori.addActionListener(this::btnSimpanKategoriActionPerformed);
 
+        btnBatalKategori.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/icon/icons8-cancel-20.png"))); // NOI18N
         btnBatalKategori.setText("Batal");
         btnBatalKategori.setPreferredSize(new java.awt.Dimension(74, 23));
         btnBatalKategori.addActionListener(this::btnBatalKategoriActionPerformed);
+
+        btnNonaktifkan.setText("Nonaktifkan");
+        btnNonaktifkan.addActionListener(this::btnNonaktifkanActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -294,7 +308,10 @@ public class panelKategori extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnSimpanKategori, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnBatalKategori, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(btnNonaktifkan, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnBatalKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
@@ -302,8 +319,10 @@ public class panelKategori extends javax.swing.JPanel {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(btnSimpanKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(btnBatalKategori, javax.swing.GroupLayout.DEFAULT_SIZE, 38, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnNonaktifkan, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE)
+                    .addComponent(btnBatalKategori, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
         );
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
@@ -312,13 +331,16 @@ public class panelKategori extends javax.swing.JPanel {
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel6Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel18, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(16, Short.MAX_VALUE))
+                    .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addComponent(jPanel18, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jPanel7, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 1, Short.MAX_VALUE))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -331,7 +353,7 @@ public class panelKategori extends javax.swing.JPanel {
                 .addComponent(jLabel10)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 272, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 684, Short.MAX_VALUE)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -345,17 +367,17 @@ public class panelKategori extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 573, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(containerDaftarKategori, javax.swing.GroupLayout.DEFAULT_SIZE, 588, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
-                .addComponent(containerTambah, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(containerTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 464, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 609, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
             .addComponent(containerTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(containerDaftarKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 1021, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -369,10 +391,11 @@ public class panelKategori extends javax.swing.JPanel {
         }
 
         modelKategori kategori = new modelKategori(
-        kodeKategoriDipilih == null
-                ? tKodeKategori.getText()
-                : kodeKategoriDipilih,
-        tNamaKategori.getText().trim()
+    kodeKategoriDipilih == null
+            ? tKodeKategori.getText()
+            : kodeKategoriDipilih,
+    tNamaKategori.getText().trim(),
+    statusKategoriDipilih
 );
 
         boolean berhasil;
@@ -451,6 +474,15 @@ public class panelKategori extends javax.swing.JPanel {
 
     String namaKategori = tblKategori.getModel()
             .getValueAt(barisModel, 1).toString();
+    
+    String statusKategori = tblKategori.getModel()
+        .getValueAt(barisModel, 2).toString();
+
+statusKategoriDipilih = statusKategori;
+
+btnNonaktifkan.setText(
+        statusKategori.equals("Aktif") ? "Nonaktifkan" : "Aktifkan"
+);
 
     // Menampilkan data ke form
     kodeKategoriDipilih = kodeKategori;
@@ -467,9 +499,57 @@ public class panelKategori extends javax.swing.JPanel {
         
     }//GEN-LAST:event_tblKategoriMouseClicked
 
+    private void btnNonaktifkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNonaktifkanActionPerformed
+        // TODO add your handling code here:
+
+    if (kodeKategoriDipilih == null) {
+    return;
+}
+
+    String statusBaru = statusKategoriDipilih.equals("Aktif")
+            ? "Nonaktif"
+            : "Aktif";
+
+    String pesan = statusBaru.equals("Nonaktif")
+            ? "Yakin ingin menonaktifkan kategori ini?"
+            : "Yakin ingin mengaktifkan kembali kategori ini?";
+
+    int pilihan = JOptionPane.showConfirmDialog(
+            this,
+            pesan,
+            "Konfirmasi",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (pilihan != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    modelKategori kategori = new modelKategori(
+            kodeKategoriDipilih,
+            tNamaKategori.getText().trim(),
+            statusBaru
+    );
+
+    boolean berhasil = kategori.ubahStatus(statusBaru);
+
+    if (berhasil) {
+        JOptionPane.showMessageDialog(this,
+                "Status kategori berhasil diubah menjadi " + statusBaru);
+
+        loadTable();
+        resetForm();
+    } else {
+        JOptionPane.showMessageDialog(this,
+                "Gagal mengubah status kategori!");
+    }
+
+    }//GEN-LAST:event_btnNonaktifkanActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatalKategori;
+    private javax.swing.JButton btnNonaktifkan;
     private javax.swing.JButton btnSimpanKategori;
     private javax.swing.JPanel containerDaftarKategori;
     private javax.swing.JPanel containerTambah;

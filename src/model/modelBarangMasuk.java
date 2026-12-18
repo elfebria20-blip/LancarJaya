@@ -137,7 +137,7 @@ public class modelBarangMasuk {
         }
     }
 
-// UBAH BARANG MASUK
+    // UBAH BARANG MASUK
     public boolean ubah() {
 
         if (no_barang_masuk == null || tanggal_masuk == null
@@ -146,11 +146,7 @@ public class modelBarangMasuk {
             return false;
         }
 
-        String sqlLama = "SELECT kode_barang, jumlah "
-                + "FROM barang_masuk "
-                + "WHERE no_barang_masuk = ? FOR UPDATE";
-
-        String sqlUbah = "UPDATE barang_masuk SET "
+        String sql = "UPDATE barang_masuk SET "
                 + "tanggal_masuk = ?, kode_barang = ?, username = ?, "
                 + "jumlah = ?, satuan = ?, harga_beli = ? "
                 + "WHERE no_barang_masuk = ?";
@@ -163,70 +159,20 @@ public class modelBarangMasuk {
 
             conn.setAutoCommit(false);
 
-            try {
-                String kodeLama;
-                int jumlahLama;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-                // Ambil data barang masuk sebelumnya
-                try (PreparedStatement ps = conn.prepareStatement(sqlLama)) {
+                ps.setTimestamp(1, new Timestamp(tanggal_masuk.getTime()));
+                ps.setString(2, kode_barang);
+                ps.setString(3, username);
+                ps.setInt(4, jumlah);
+                ps.setString(5, satuan);
+                ps.setBigDecimal(6, harga_beli);
+                ps.setString(7, no_barang_masuk);
 
-                    ps.setString(1, no_barang_masuk);
-
-                    try (ResultSet rs = ps.executeQuery()) {
-
-                        if (!rs.next()) {
-                            conn.rollback();
-                            return false;
-                        }
-
-                        kodeLama = rs.getString("kode_barang");
-                        jumlahLama = rs.getInt("jumlah");
-                    }
-                }
-
-                // Perbarui data barang masuk
-                try (PreparedStatement ps = conn.prepareStatement(sqlUbah)) {
-
-                    ps.setTimestamp(1, new Timestamp(tanggal_masuk.getTime()));
-                    ps.setString(2, kode_barang);
-                    ps.setString(3, username);
-                    ps.setInt(4, jumlah);
-                    ps.setString(5, satuan);
-                    ps.setBigDecimal(6, harga_beli);
-                    ps.setString(7, no_barang_masuk);
-
-                    if (ps.executeUpdate() == 0) {
-                        conn.rollback();
-                        return false;
-                    }
-                }
-
-                // Koreksi stok jika barangnya sama
-                if (kodeLama.equals(kode_barang)) {
-
-                    int selisih = jumlah - jumlahLama;
-
-                    if (selisih != 0) {
-                        ubahStokDanCatat(
-                                conn, kode_barang, username, selisih
-                        );
-                    }
-
-                } else {
-
-                    // Kurangi stok barang lama
-                    ubahStokDanCatat(
-                            conn, kodeLama, username, -jumlahLama
-                    );
-
-                    // Tambahkan stok barang baru
-                    ubahStokDanCatat(
-                            conn, kode_barang, username, jumlah
-                    );
-                }
+                boolean berhasil = ps.executeUpdate() > 0;
 
                 conn.commit();
-                return true;
+                return berhasil;
 
             } catch (SQLException e) {
                 conn.rollback();
@@ -234,70 +180,9 @@ public class modelBarangMasuk {
             }
 
         } catch (SQLException e) {
-
             System.out.println("Gagal mengubah barang masuk: "
                     + e.getMessage());
-
             return false;
-        }
-    }
-
-// KOREKSI STOK DAN CATAT RIWAYAT
-    private void ubahStokDanCatat(
-            Connection conn,
-            String kode,
-            String idPengguna,
-            int perubahan) throws SQLException {
-
-        int stokSebelum;
-
-        String sqlStok = "SELECT stok FROM barang "
-                + "WHERE kode_barang = ? FOR UPDATE";
-
-        try (PreparedStatement ps = conn.prepareStatement(sqlStok)) {
-
-            ps.setString(1, kode);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (!rs.next()) {
-                    throw new SQLException("Barang tidak ditemukan.");
-                }
-
-                stokSebelum = rs.getInt("stok");
-            }
-        }
-
-        int stokSesudah = stokSebelum + perubahan;
-
-        if (stokSesudah < 0) {
-            throw new SQLException("Stok barang tidak mencukupi.");
-        }
-
-        String sqlUpdate = "UPDATE barang SET stok = ? "
-                + "WHERE kode_barang = ?";
-
-        try (PreparedStatement ps = conn.prepareStatement(sqlUpdate)) {
-
-            ps.setInt(1, stokSesudah);
-            ps.setString(2, kode);
-            ps.executeUpdate();
-        }
-
-        String sqlRiwayat = "INSERT INTO riwayat_stok "
-                + "(kode_barang, username, jenis_perubahan, jumlah, "
-                + "stok_sebelum, stok_sesudah) "
-                + "VALUES (?, ?, 'Penyesuaian', ?, ?, ?)";
-
-        try (PreparedStatement ps = conn.prepareStatement(sqlRiwayat)) {
-
-            ps.setString(1, kode);
-            ps.setString(2, idPengguna);
-            ps.setInt(3, perubahan);
-            ps.setInt(4, stokSebelum);
-            ps.setInt(5, stokSesudah);
-
-            ps.executeUpdate();
         }
     }
 
@@ -317,7 +202,8 @@ public class modelBarangMasuk {
                 return daftar;
             }
 
-            try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
 
@@ -343,18 +229,14 @@ public class modelBarangMasuk {
         return daftar;
     }
 
-// HAPUS BARANG MASUK
+    // HAPUS BARANG MASUK
     public boolean hapus() {
 
         if (no_barang_masuk == null) {
             return false;
         }
 
-        String sqlAmbil = "SELECT kode_barang, jumlah "
-                + "FROM barang_masuk "
-                + "WHERE no_barang_masuk = ? FOR UPDATE";
-
-        String sqlHapus = "DELETE FROM barang_masuk "
+        String sql = "DELETE FROM barang_masuk "
                 + "WHERE no_barang_masuk = ?";
 
         try (Connection conn = koneksi.getConnection()) {
@@ -365,45 +247,14 @@ public class modelBarangMasuk {
 
             conn.setAutoCommit(false);
 
-            try {
-                String kode;
-                int jumlahHapus;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-                // Ambil data barang masuk
-                try (PreparedStatement ps = conn.prepareStatement(sqlAmbil)) {
+                ps.setString(1, no_barang_masuk);
 
-                    ps.setString(1, no_barang_masuk);
-
-                    try (ResultSet rs = ps.executeQuery()) {
-
-                        if (!rs.next()) {
-                            conn.rollback();
-                            return false;
-                        }
-
-                        kode = rs.getString("kode_barang");
-                        jumlahHapus = rs.getInt("jumlah");
-                    }
-                }
-
-                // Kurangi stok dan catat riwayat
-                ubahStokDanCatat(
-                        conn, kode, username, -jumlahHapus
-                );
-
-                // Hapus data barang masuk
-                try (PreparedStatement ps = conn.prepareStatement(sqlHapus)) {
-
-                    ps.setString(1, no_barang_masuk);
-
-                    if (ps.executeUpdate() == 0) {
-                        conn.rollback();
-                        return false;
-                    }
-                }
+                boolean berhasil = ps.executeUpdate() > 0;
 
                 conn.commit();
-                return true;
+                return berhasil;
 
             } catch (SQLException e) {
                 conn.rollback();
@@ -411,12 +262,9 @@ public class modelBarangMasuk {
             }
 
         } catch (SQLException e) {
-
             System.out.println("Gagal menghapus barang masuk: "
                     + e.getMessage());
-
             return false;
         }
     }
-
 }

@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.List;
 
+
 /**
  *
  * @author macproi52019
@@ -100,3 +101,4 @@ public class modelTransaksi {
         }
     }
 }
+

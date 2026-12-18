@@ -7,11 +7,9 @@ package view;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import javax.swing.ButtonGroup;
 import javax.swing.table.DefaultTableModel;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -19,7 +17,9 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.table.TableModel;
 import java.awt.Color;
-import java.awt.Dimension;
+import java.awt.Component;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
 import model.modelLaporan;
 
 /**
@@ -47,177 +47,219 @@ public class panelLaporan extends javax.swing.JPanel {
         tPeriode.addPropertyChangeListener("date", e -> loadTable());
     }
 
-    private void loadTable() {
+    
+private void loadTable() {
 
-        Date tanggal = tPeriode.getDate();
+    Date tanggal = tPeriode.getDate();
 
-        if (tanggal == null) {
-            return;
+    if (tanggal == null) {
+        return;
+    }
+
+    SimpleDateFormat formatTanggal
+            = new SimpleDateFormat("yyyy-MM-dd");
+
+    String tanggalLaporan = formatTanggal.format(tanggal);
+
+    String jenis = cJenis.getSelectedItem().toString();
+
+    String[] kolom;
+
+    switch (jenis) {
+
+        case "Penjualan":
+            lblRincian.setText("Rincian Penjualan");
+
+            kolom = new String[]{
+                "Tanggal Transaksi",
+                "No. Transaksi",
+                "Metode Pembayaran",
+                "Total Penjualan"
+            };
+            break;
+
+        case "Stok":
+            lblRincian.setText("Rincian Perubahan Stok");
+
+            kolom = new String[]{
+                "Tanggal Perubahan",
+                "Kode Barang",
+                "Nama Barang",
+                "Jenis Perubahan",
+                "Jumlah",
+                "Stok Sebelum",
+                "Stok Sesudah",
+                "Status"
+            };
+            break;
+
+        default:
+    lblRincian.setText("Rincian Barang Masuk");
+
+    kolom = new String[]{
+        "Tanggal Masuk",
+        "No. Barang Masuk",
+        "Kode Barang",
+        "Nama Barang",
+        "Jumlah",
+        "Satuan",
+        "Harga Beli",
+        "Total Modal",
+        "Pengguna"
+    };
+    break;
+    }
+
+    // Mengambil data dari model
+    modelLaporan model = new modelLaporan();
+
+    List<Object[]> data = model.rincian(
+            tanggalLaporan, jenis, "Semua"
+    );
+
+    Object[] total = model.total(
+            tanggalLaporan, jenis, "Semua"
+    );
+
+    DefaultTableModel tabel = new DefaultTableModel(kolom, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
         }
+    };
 
-        SimpleDateFormat formatTanggal
-                = new SimpleDateFormat("yyyy-MM-dd");
+    NumberFormat rupiah = NumberFormat.getCurrencyInstance(
+            new Locale("id", "ID")
+    );
 
-        String tanggalLaporan = formatTanggal.format(tanggal);
+    // Memasukkan data ke tabel
+    for (Object[] baris : data) {
 
-        String jenis = cJenis.getSelectedItem().toString();
+        Object[] barisFormat = baris.clone();
 
-        String[] kolom;
+        if (jenis.equals("Penjualan")) {
 
-        switch (jenis) {
+            barisFormat[0]
+                    = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
+                            .format((Date) barisFormat[0]);
 
-            case "Penjualan":
-                lblRincian.setText("Rincian Penjualan");
+            barisFormat[3]
+                    = rupiah.format((BigDecimal) barisFormat[3]);
 
-                kolom = new String[]{
-                    "Tanggal Transaksi",
-                    "No. Transaksi",
-                    "Metode Pembayaran",
-                    "Total Penjualan"
-                };
-                break;
+        } else if (jenis.equals("Stok")) {
 
-            case "Stok":
-                lblRincian.setText("Rincian Perubahan Stok");
-
-                kolom = new String[]{
-                    "Tanggal Perubahan",
-                    "Kode Barang",
-                    "Nama Barang",
-                    "Jenis Perubahan",
-                    "Jumlah",
-                    "Stok Sebelum",
-                    "Stok Sesudah"
-                };
-                break;
-
-            default:
-                lblRincian.setText("Rincian Barang Masuk");
-
-                kolom = new String[]{
-                    "Tanggal Masuk",
-                    "No. Barang Masuk",
-                    "Nama Barang",
-                    "Jumlah",
-                    "Satuan",
-                    "Harga Beli",
-                    "Total Modal",
-                    "Pengguna"
-                };
-                break;
-        }
-
-        // Mengambil data dari model berdasarkan tanggal
-        modelLaporan model = new modelLaporan();
-
-        List<Object[]> data = model.rincian(
-                tanggalLaporan, jenis, "Semua"
-        );
-
-        Object[] total = model.total(
-                tanggalLaporan, jenis, "Semua"
-        );
-
-        DefaultTableModel tabel = new DefaultTableModel(kolom, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        NumberFormat rupiah = NumberFormat.getCurrencyInstance(
-                new Locale("id", "ID")
-        );
-
-        // Memasukkan data ke tabel
-        for (Object[] baris : data) {
-
-            Object[] barisFormat = baris.clone();
-
-            if (jenis.equals("Penjualan")) {
-
-                barisFormat[0]
-                        = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
-                                .format((Date) barisFormat[0]);
-
-                barisFormat[3]
-                        = rupiah.format((BigDecimal) barisFormat[3]);
-
-            } else if (jenis.equals("Barang Masuk")) {
-
-                barisFormat[0]
-                        = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
-                                .format((Date) barisFormat[0]);
-
-                barisFormat[5]
-                        = rupiah.format((BigDecimal) barisFormat[5]);
-
-                barisFormat[6]
-                        = rupiah.format((BigDecimal) barisFormat[6]);
-            }
-
-            tabel.addRow(barisFormat);
-        }
-
-        tblRincian.setModel(tabel);
-
-        BigDecimal pemasukan = total[0] == null
-                ? BigDecimal.ZERO : (BigDecimal) total[0];
-
-        BigDecimal pengeluaran = total[1] == null
-                ? BigDecimal.ZERO : (BigDecimal) total[1];
-
-        if (jenis.equals("Stok")) {
-
-            panelTotalPemasukan.setVisible(true);
-            panelTotalPengeluaran.setVisible(true);
-
-            headerPanel.remove(panelTotalPengeluaran);
-            headerPanel.add(panelTotalPengeluaran,
-                    new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                            370, 50, -1, -1
-                    ));
-
-            lblTotalPemasukan.setText("Jumlah Barang Masuk");
-            lblTotalPengeluaran.setText("Jumlah Barang Terjual");
-
-            lblPemasukan.setText(
-                    pemasukan.stripTrailingZeros().toPlainString()
-            );
-
-            lblPengeluaran.setText(
-                    pengeluaran.stripTrailingZeros().toPlainString()
-            );
+            barisFormat[0]
+                    = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
+                            .format((Date) barisFormat[0]);
 
         } else if (jenis.equals("Barang Masuk")) {
 
-            panelTotalPemasukan.setVisible(false);
-            panelTotalPengeluaran.setVisible(true);
+    barisFormat[0]
+            = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss")
+                    .format((Date) barisFormat[0]);
 
-            headerPanel.remove(panelTotalPengeluaran);
-            headerPanel.add(panelTotalPengeluaran,
-                    new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                            10, 50, -1, -1
-                    ));
+    barisFormat[6]
+            = rupiah.format((BigDecimal) barisFormat[6]);
 
-            lblTotalPengeluaran.setText("Total Pengeluaran");
-            lblPengeluaran.setText(rupiah.format(pengeluaran));
+    barisFormat[7]
+            = rupiah.format((BigDecimal) barisFormat[7]);
+}
 
-        } else {
-
-            // Laporan Penjualan hanya menampilkan pemasukan
-            panelTotalPemasukan.setVisible(true);
-            panelTotalPengeluaran.setVisible(false);
-
-            lblTotalPemasukan.setText("Total Pemasukan");
-            lblPemasukan.setText(rupiah.format(pemasukan));
-        }
-
-        headerPanel.revalidate();
-        headerPanel.repaint();
-
-        lblJudulDaftar.setText("Laporan " + jenis);
+        tabel.addRow(barisFormat);
     }
+
+    tblRincian.setModel(tabel);
+    
+    if (jenis.equals("Stok")) {
+    aturWarnaStatus();
+}
+
+    BigDecimal pemasukan = total[0] == null
+            ? BigDecimal.ZERO : (BigDecimal) total[0];
+
+    BigDecimal pengeluaran = total[1] == null
+            ? BigDecimal.ZERO : (BigDecimal) total[1];
+
+    if (jenis.equals("Stok")) {
+
+        panelTotalPemasukan.setVisible(true);
+        panelTotalPengeluaran.setVisible(true);
+
+        headerPanel.remove(panelTotalPengeluaran);
+        headerPanel.add(panelTotalPengeluaran,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        370, 50, -1, -1
+                ));
+
+        lblTotalPemasukan.setText("Jumlah Barang Masuk");
+        lblTotalPengeluaran.setText("Jumlah Barang Terjual");
+
+        lblPemasukan.setText(
+                pemasukan.stripTrailingZeros().toPlainString()
+        );
+
+        lblPengeluaran.setText(
+                pengeluaran.stripTrailingZeros().toPlainString()
+        );
+
+    } else if (jenis.equals("Barang Masuk")) {
+
+        panelTotalPemasukan.setVisible(false);
+        panelTotalPengeluaran.setVisible(true);
+
+        headerPanel.remove(panelTotalPengeluaran);
+        headerPanel.add(panelTotalPengeluaran,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        10, 50, -1, -1
+                ));
+
+        lblTotalPengeluaran.setText("Total Pengeluaran");
+        lblPengeluaran.setText(rupiah.format(pengeluaran));
+
+    } else {
+
+        panelTotalPemasukan.setVisible(true);
+        panelTotalPengeluaran.setVisible(false);
+
+        lblTotalPemasukan.setText("Total Pemasukan");
+        lblPemasukan.setText(rupiah.format(pemasukan));
+    }
+
+    headerPanel.revalidate();
+    headerPanel.repaint();
+
+    lblJudulDaftar.setText("Laporan " + jenis);
+}
+
+private void aturWarnaStatus() {
+    tblRincian.getColumnModel()
+        .getColumn(7)
+        .setCellRenderer(new DefaultTableCellRenderer() {
+
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table, Object value,
+                    boolean isSelected, boolean hasFocus,
+                    int row, int column) {
+
+                Component c = super.getTableCellRendererComponent(
+                    table, value, isSelected, hasFocus, row, column
+                );
+
+                if (!isSelected) {
+                    if ("Menipis".equals(value)) {
+                        c.setForeground(Color.RED);
+                    } else if ("Stabil".equals(value)) {
+                        c.setForeground(new Color(34, 139, 34));
+                    } else {
+                        c.setForeground(Color.BLACK);
+                    }
+                }
+
+                return c;
+            }
+        });
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -394,7 +436,7 @@ public class panelLaporan extends javax.swing.JPanel {
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(tPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         btnUnduh.setBackground(new java.awt.Color(234, 88, 11));
@@ -420,13 +462,13 @@ public class panelLaporan extends javax.swing.JPanel {
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel4Layout.createSequentialGroup()
                         .addGap(29, 29, 29)
-                        .addComponent(btnUnduh, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnUnduh, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -478,11 +520,11 @@ public class panelLaporan extends javax.swing.JPanel {
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 545, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 559, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout containerDaftarBarangLayout = new javax.swing.GroupLayout(containerDaftarBarang);

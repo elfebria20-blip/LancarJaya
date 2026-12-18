@@ -19,9 +19,9 @@ public class koneksi {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
-            String url = "jdbc:mysql://localhost:3306/toko_lancarjaya";
-            String user = "root";
-            String password = "";
+            String url = "jdbc:mysql://localhost:3306/toko_lancarjaya?noAccessToProcedureBodies=true";
+            String user = "app_lancarjaya";
+            String password = "lancarJaya2026#";
 
             Connection conn = DriverManager.getConnection(url, user, password);
 

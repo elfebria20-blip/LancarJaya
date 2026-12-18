@@ -27,6 +27,7 @@ public class modelDataBarang {
     private BigDecimal harga_jual;
     private int stok;
     private int stok_minimum;
+    private String status_barang;
 
     public modelDataBarang() {
     }
@@ -110,24 +111,40 @@ public class modelDataBarang {
     public void setStok_minimum(int stok_minimum) {
         this.stok_minimum = stok_minimum;
     }
+    
+    public String getStatus_barang() {
+    return status_barang;
+}
 
-    // TAMBAH BARANG
+public void setStatus_barang(String status_barang) {
+    this.status_barang = status_barang;
+}
 
-    public boolean tambah() {
+    
+public boolean tambah(String idPengguna) {
 
-        String sql = "INSERT INTO barang "
-                + "(kode_barang, nama_barang, kode_kategori, satuan, "
-                + "harga_beli, harga_jual, stok, stok_minimum) "
-                + "SELECT ?, ?, kode_kategori, ?, ?, ?, ?, ? "
-                + "FROM kategori WHERE nama_kategori = ?";
+    String sqlBarang = "INSERT INTO barang "
+            + "(kode_barang, nama_barang, kode_kategori, satuan, "
+            + "harga_beli, harga_jual, stok, stok_minimum) "
+            + "SELECT ?, ?, kode_kategori, ?, ?, ?, ?, ? "
+            + "FROM kategori WHERE nama_kategori = ?";
 
-        try (Connection conn = koneksi.getConnection()) {
+    String sqlRiwayat = "INSERT INTO riwayat_stok "
+            + "(kode_barang, username, jenis_perubahan, jumlah, "
+            + "stok_sebelum, stok_sesudah) "
+            + "VALUES (?, ?, 'Penyesuaian', ?, 0, ?)";
 
-            if (conn == null) {
-                return false;
-            }
+    try (Connection conn = koneksi.getConnection()) {
 
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        if (conn == null) {
+            return false;
+        }
+
+        conn.setAutoCommit(false);
+
+        try {
+            // Simpan data barang
+            try (PreparedStatement ps = conn.prepareStatement(sqlBarang)) {
 
                 ps.setString(1, kode_barang);
                 ps.setString(2, nama_barang);
@@ -138,46 +155,133 @@ public class modelDataBarang {
                 ps.setInt(7, stok_minimum);
                 ps.setString(8, kategori);
 
-                return ps.executeUpdate() > 0;
+                int hasil = ps.executeUpdate();
+
+                if (hasil == 0) {
+                    conn.rollback();
+                    return false;
+                }
             }
 
+            // Catat riwayat jika stok awal lebih dari 0
+            if (stok > 0) {
+
+                try (PreparedStatement ps = conn.prepareStatement(sqlRiwayat)) {
+
+                    ps.setString(1, kode_barang);
+                    ps.setString(2, idPengguna);
+                    ps.setInt(3, stok);
+                    ps.setInt(4, stok);
+
+                    ps.executeUpdate();
+                }
+            }
+
+            conn.commit();
+            return true;
+
         } catch (SQLException e) {
-            System.out.println("Gagal menambah barang: " + e.getMessage());
-            return false;
+            conn.rollback();
+            throw e;
+
+        } finally {
+            conn.setAutoCommit(true);
         }
+
+    } catch (SQLException e) {
+        System.out.println("Gagal menambah barang: " + e.getMessage());
+        return false;
     }
+}
 
-    // UBAH BARANG
+    
+public boolean ubah(String idPengguna) {
 
-    public boolean ubah() {
-    String sql = "UPDATE barang SET "
+    String sqlAmbilStok =
+            "SELECT stok FROM barang WHERE kode_barang = ? FOR UPDATE";
+
+    String sqlUpdate = "UPDATE barang SET "
             + "nama_barang = ?, "
             + "kode_kategori = (SELECT kode_kategori FROM kategori "
             + "WHERE nama_kategori = ?), "
             + "satuan = ?, "
             + "harga_beli = ?, "
             + "harga_jual = ?, "
+            + "stok = ?, "
             + "stok_minimum = ? "
             + "WHERE kode_barang = ?";
 
-    try (Connection conn = koneksi.getConnection();
-         PreparedStatement pst = conn.prepareStatement(sql)) {
+    String sqlRiwayat = "INSERT INTO riwayat_stok "
+            + "(kode_barang, username, jenis_perubahan, jumlah, "
+            + "stok_sebelum, stok_sesudah) "
+            + "VALUES (?, ?, 'Penyesuaian', ?, ?, ?)";
 
-        pst.setString(1, nama_barang);
-        pst.setString(2, kategori);
-        pst.setString(3, satuan);
-        pst.setBigDecimal(4, harga_beli);
-        pst.setBigDecimal(5, harga_jual);
-        pst.setInt(6, stok_minimum);
-        pst.setString(7, kode_barang);
+    try (Connection conn = koneksi.getConnection()) {
 
-        return pst.executeUpdate() > 0;
+        if (conn == null) {
+            return false;
+        }
+
+        conn.setAutoCommit(false);
+
+        try {
+            int stokSebelum;
+
+            try (PreparedStatement ps = conn.prepareStatement(sqlAmbilStok)) {
+                ps.setString(1, kode_barang);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        return false;
+                    }
+
+                    stokSebelum = rs.getInt("stok");
+                }
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sqlUpdate)) {
+                ps.setString(1, nama_barang);
+                ps.setString(2, kategori);
+                ps.setString(3, satuan);
+                ps.setBigDecimal(4, harga_beli);
+                ps.setBigDecimal(5, harga_jual);
+                ps.setInt(6, stok);
+                ps.setInt(7, stok_minimum);
+                ps.setString(8, kode_barang);
+
+                ps.executeUpdate();
+            }
+
+            if (stok != stokSebelum) {
+                try (PreparedStatement ps = conn.prepareStatement(sqlRiwayat)) {
+                    ps.setString(1, kode_barang);
+                    ps.setString(2, idPengguna);
+                    ps.setInt(3, Math.abs(stok - stokSebelum));
+                    ps.setInt(4, stokSebelum);
+                    ps.setInt(5, stok);
+
+                    ps.executeUpdate();
+                }
+            }
+
+            conn.commit();
+            return true;
+
+        } catch (SQLException e) {
+            conn.rollback();
+            throw e;
+
+        } finally {
+            conn.setAutoCommit(true);
+        }
 
     } catch (SQLException e) {
         System.out.println("Gagal mengubah data barang: " + e.getMessage());
         return false;
     }
 }
+
     // HAPUS BARANG
 
     public boolean hapus() {
@@ -202,6 +306,29 @@ public class modelDataBarang {
             return false;
         }
     }
+    
+    
+    public boolean ubahStatus(String status) {
+    String sql = "UPDATE barang SET status_barang = ? WHERE kode_barang = ?";
+    Connection conn = koneksi.getConnection();
+
+    if (conn == null) {
+        return false;
+    }
+
+    try (Connection c = conn;
+         PreparedStatement ps = c.prepareStatement(sql)) {
+
+        ps.setString(1, status);
+        ps.setString(2, kode_barang);
+
+        return ps.executeUpdate() > 0;
+
+    } catch (SQLException e) {
+        System.out.println("Gagal mengubah status barang: " + e.getMessage());
+        return false;
+    }
+}
 
     // TAMPIL SEMUA BARANG
 
@@ -226,17 +353,19 @@ public class modelDataBarang {
                 while (rs.next()) {
 
                     modelDataBarang barang = new modelDataBarang(
-                            rs.getString("kode_barang"),
-                            rs.getString("nama_barang"),
-                            rs.getString("nama_kategori"),
-                            rs.getString("satuan"),
-                            rs.getBigDecimal("harga_beli"),
-                            rs.getBigDecimal("harga_jual"),
-                            rs.getInt("stok"),
-                            rs.getInt("stok_minimum")
-                    );
+        rs.getString("kode_barang"),
+        rs.getString("nama_barang"),
+        rs.getString("nama_kategori"),
+        rs.getString("satuan"),
+        rs.getBigDecimal("harga_beli"),
+        rs.getBigDecimal("harga_jual"),
+        rs.getInt("stok"),
+        rs.getInt("stok_minimum")
+);
 
-                    daftar.add(barang);
+barang.setStatus_barang(rs.getString("status_barang"));
+
+daftar.add(barang);
                 }
             }
 
@@ -276,17 +405,19 @@ public class modelDataBarang {
                     while (rs.next()) {
 
                         modelDataBarang barang = new modelDataBarang(
-                                rs.getString("kode_barang"),
-                                rs.getString("nama_barang"),
-                                rs.getString("nama_kategori"),
-                                rs.getString("satuan"),
-                                rs.getBigDecimal("harga_beli"),
-                                rs.getBigDecimal("harga_jual"),
-                                rs.getInt("stok"),
-                                rs.getInt("stok_minimum")
-                        );
+        rs.getString("kode_barang"),
+        rs.getString("nama_barang"),
+        rs.getString("nama_kategori"),
+        rs.getString("satuan"),
+        rs.getBigDecimal("harga_beli"),
+        rs.getBigDecimal("harga_jual"),
+        rs.getInt("stok"),
+        rs.getInt("stok_minimum")
+);
 
-                        daftar.add(barang);
+barang.setStatus_barang(rs.getString("status_barang"));
+
+daftar.add(barang);
                     }
                 }
             }
@@ -301,7 +432,9 @@ public class modelDataBarang {
     public List<String> tampilKategori() {
     List<String> daftarKategori = new ArrayList<>();
 
-    String sql = "SELECT nama_kategori FROM kategori ORDER BY nama_kategori ASC";
+    String sql = "SELECT nama_kategori FROM kategori "
+            + "WHERE status_kategori = 'Aktif' "
+            + "ORDER BY nama_kategori ASC";
 
     try (Connection conn = koneksi.getConnection();
          PreparedStatement ps = conn.prepareStatement(sql);
@@ -312,7 +445,28 @@ public class modelDataBarang {
         }
 
     } catch (SQLException e) {
-        e.printStackTrace();
+        System.out.println("Gagal menampilkan kategori: " + e.getMessage());
+    }
+
+    return daftarKategori;
+}
+    
+    public List<String> tampilSemuaKategori() {
+    List<String> daftarKategori = new ArrayList<>();
+
+    String sql = "SELECT nama_kategori FROM kategori "
+            + "ORDER BY nama_kategori ASC";
+
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        while (rs.next()) {
+            daftarKategori.add(rs.getString("nama_kategori"));
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Gagal menampilkan semua kategori: " + e.getMessage());
     }
 
     return daftarKategori;
@@ -331,18 +485,21 @@ public class modelDataBarang {
 
         try (ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {
-                return new modelDataBarang(
-                        rs.getString("kode_barang"),
-                        rs.getString("nama_barang"),
-                        rs.getString("nama_kategori"),
-                        rs.getString("satuan"),
-                        rs.getBigDecimal("harga_beli"),
-                        rs.getBigDecimal("harga_jual"),
-                        rs.getInt("stok"),
-                        rs.getInt("stok_minimum")
-                );
-            }
-        }
+    modelDataBarang barang = new modelDataBarang(
+            rs.getString("kode_barang"),
+            rs.getString("nama_barang"),
+            rs.getString("nama_kategori"),
+            rs.getString("satuan"),
+            rs.getBigDecimal("harga_beli"),
+            rs.getBigDecimal("harga_jual"),
+            rs.getInt("stok"),
+            rs.getInt("stok_minimum")
+    );
+
+    barang.setStatus_barang(rs.getString("status_barang"));
+
+    return barang;
+}        }
 
     } catch (SQLException e) {
         System.out.println("Gagal mencari barang: " + e.getMessage());
