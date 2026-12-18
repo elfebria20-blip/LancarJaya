@@ -150,55 +150,67 @@ public class FrameMain extends javax.swing.JFrame {
 
     private void setMenuAktif(JButton tombol) {
 
-        JButton[] daftarMenu = {
-            btnTransaksi,
-            btnCariBarang,
-            btnDataBarang,
-            btnKategori,
-            btnBarangMasuk,
-            btnPengguna,
-            btnLaporan
-        };
+    JButton[] daftarMenu = {
+        btnTransaksi,
+        btnCariBarang,
+        btnDataBarang,
+        btnKategori,
+        btnBarangMasuk,
+        btnPengguna,
+        btnLaporan
+    };
 
-        // Semua menu kembali abu-abu
-        for (JButton menu : daftarMenu) {
+    // Semua menu kembali ke kondisi normal
+    for (JButton menu : daftarMenu) {
+        menu.setForeground(WARNA_TEKS);
+        menu.setBackground(Color.WHITE);
 
-            menu.setForeground(new Color(100, 116, 139));
-
-            menu.setFont(new java.awt.Font(
-                    "Plus Jakarta Sans", java.awt.Font.PLAIN, 14
-            ));
-        }
-
-        // Menu yang diklik menjadi hijau
-        menuAktif = tombol;
-
-        tombol.setForeground(new Color(0, 143, 131));
-
-        tombol.setFont(new java.awt.Font(
-                "Plus Jakarta Sans", java.awt.Font.BOLD, 14
+        menu.setFont(new java.awt.Font(
+                "Plus Jakarta Sans",
+                java.awt.Font.PLAIN,
+                14
         ));
     }
+
+    // Menu yang sedang dipilih
+    menuAktif = tombol;
+
+    tombol.setBackground(new Color(185, 238, 238));
+    tombol.setForeground(WARNA_UTAMA);
+
+    tombol.setFont(new java.awt.Font(
+            "Plus Jakarta Sans",
+            java.awt.Font.BOLD,
+            14
+    ));
+}
 
     private void aturTombolMenu(JButton tombol) {
 
-        tombol.setFont(new java.awt.Font(
-                "Plus Jakarta Sans", java.awt.Font.PLAIN, 14
-        ));
+    tombol.setFont(new java.awt.Font(
+            "Plus Jakarta Sans",
+            java.awt.Font.PLAIN,
+            14
+    ));
 
-        tombol.setForeground(new Color(100, 116, 139));
+    tombol.setForeground(WARNA_TEKS);
+    tombol.setBackground(Color.WHITE);
 
-        // Menghilangkan kotak dan garis tombol
-        tombol.setBorder(BorderFactory.createEmptyBorder(10, 23, 10, 10));
-        tombol.setBorderPainted(false);
-        tombol.setFocusPainted(false);
-        tombol.setContentAreaFilled(false);
-        tombol.setOpaque(false);
+    tombol.setBorder(
+            BorderFactory.createEmptyBorder(10, 23, 10, 10)
+    );
 
-        tombol.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        tombol.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        tombol.setIconTextGap(14);
-    }
+    tombol.setBorderPainted(false);
+    tombol.setFocusPainted(false);
+
+    // Supaya warna background tombol bisa terlihat
+    tombol.setContentAreaFilled(true);
+    tombol.setOpaque(true);
+
+    tombol.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    tombol.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+    tombol.setIconTextGap(14);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
