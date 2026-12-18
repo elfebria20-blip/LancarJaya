@@ -21,79 +21,80 @@ import java.util.UUID;
 public class panelKategori extends javax.swing.JPanel {
 
     private String kodeKategoriDipilih = null;
-private String statusKategoriDipilih = "Aktif";
+    private String statusKategoriDipilih = "Aktif";
 
     /**
      * Creates new form PanelTransaksi
      */
     public panelKategori() {
-    initComponents();
+        initComponents();
 
-    btnNonaktifkan.addActionListener(this::btnNonaktifkanActionPerformed);
+        btnNonaktifkan.addActionListener(this::btnNonaktifkanActionPerformed);
 
-    tKodeKategori.setEditable(false);
-    loadTable();
-    resetForm();
-}
-    
-   private void loadTable() {
-    DefaultTableModel tabel = new DefaultTableModel();
-
-    tabel.addColumn("Kode Kategori");
-tabel.addColumn("Nama Kategori");
-tabel.addColumn("Status");
-
-    modelKategori kategori = new modelKategori();
-    List<modelKategori> daftar = kategori.tampilSemua();
-
-    for (modelKategori data : daftar) {
-        Object[] baris = {
-    data.getKode_kategori(),
-    data.getNama_kategori(),
-    data.getStatus_kategori()
-};
-       
-
-        tabel.addRow(baris);
+        tKodeKategori.setEditable(false);
+        loadTable();
+        resetForm();
     }
 
-    tblKategori.setModel(tabel);
-}
+    private void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel();
+
+        tabel.addColumn("Kode Kategori");
+        tabel.addColumn("Nama Kategori");
+        tabel.addColumn("Status");
+
+        modelKategori kategori = new modelKategori();
+        List<modelKategori> daftar = kategori.tampilSemua();
+
+        for (modelKategori data : daftar) {
+            Object[] baris = {
+                data.getKode_kategori(),
+                data.getNama_kategori(),
+                data.getStatus_kategori()
+            };
+
+            tabel.addRow(baris);
+        }
+
+        tblKategori.setModel(tabel);
+    }
 
     private String generateKodeKategori() {
-    modelKategori kategori = new modelKategori();
-    List<modelKategori> daftar = kategori.tampilSemua();
+        modelKategori kategori = new modelKategori();
+        List<modelKategori> daftar = kategori.tampilSemua();
 
-    int nomorTerbesar = 0;
+        int nomorTerbesar = 0;
 
-    for (modelKategori data : daftar) {
-        String kode = data.getKode_kategori();
+        for (modelKategori data : daftar) {
+            String kode = data.getKode_kategori();
 
-        try {
-            int nomor = Integer.parseInt(kode.substring(3));
-            if (nomor > nomorTerbesar) {
-                nomorTerbesar = nomor;
+            try {
+                int nomor = Integer.parseInt(kode.substring(3));
+                if (nomor > nomorTerbesar) {
+                    nomorTerbesar = nomor;
+                }
+            } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+                // Lewati kode yang formatnya tidak sesuai
             }
-        } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
-            // Lewati kode yang formatnya tidak sesuai
         }
+
+        return String.format("KTG%02d", nomorTerbesar + 1);
     }
 
-    return String.format("KTG%02d", nomorTerbesar + 1);
-}
-   private void resetForm() {
-    tKodeKategori.setText(generateKodeKategori());
-    tNamaKategori.setText("");
+    private void resetForm() {
+        tKodeKategori.setText(generateKodeKategori());
+        tNamaKategori.setText("");
 
-    kodeKategoriDipilih = null;
-    statusKategoriDipilih = "Aktif";
+        kodeKategoriDipilih = null;
+        statusKategoriDipilih = "Aktif";
 
-    lblTambahKategori.setText("Tambah Kategori");
-    btnSimpanKategori.setText("Simpan Kategori");
-    btnNonaktifkan.setText("Nonaktifkan");
+        lblTambahKategori.setText("Tambah Kategori");
+        btnSimpanKategori.setText("Simpan Kategori");
+        btnNonaktifkan.setText("Nonaktifkan");
 
-    tNamaKategori.requestFocus();
-}
+        tNamaKategori.requestFocus();
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -353,7 +354,7 @@ tabel.addColumn("Status");
                 .addComponent(jLabel10)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 684, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 593, Short.MAX_VALUE)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -374,10 +375,11 @@ tabel.addColumn("Status");
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(containerTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 1021, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(containerTambah, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 930, Short.MAX_VALUE)
+                    .addComponent(containerDaftarKategori, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 91, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -391,12 +393,12 @@ tabel.addColumn("Status");
         }
 
         modelKategori kategori = new modelKategori(
-    kodeKategoriDipilih == null
-            ? tKodeKategori.getText()
-            : kodeKategoriDipilih,
-    tNamaKategori.getText().trim(),
-    statusKategoriDipilih
-);
+                kodeKategoriDipilih == null
+                        ? tKodeKategori.getText()
+                        : kodeKategoriDipilih,
+                tNamaKategori.getText().trim(),
+                statusKategoriDipilih
+        );
 
         boolean berhasil;
 
@@ -460,89 +462,87 @@ tabel.addColumn("Status");
     private void tblKategoriMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblKategoriMouseClicked
         // TODO add your handling code here:                                     
 
-    int baris = tblKategori.getSelectedRow();
+        int baris = tblKategori.getSelectedRow();
 
-    if (baris == -1) {
-        return;
-    }
+        if (baris == -1) {
+            return;
+        }
 
-    // Mengambil data dari tabel
-    int barisModel = tblKategori.convertRowIndexToModel(baris);
+        // Mengambil data dari tabel
+        int barisModel = tblKategori.convertRowIndexToModel(baris);
 
-    String kodeKategori = tblKategori.getModel()
-            .getValueAt(barisModel, 0).toString();
+        String kodeKategori = tblKategori.getModel()
+                .getValueAt(barisModel, 0).toString();
 
-    String namaKategori = tblKategori.getModel()
-            .getValueAt(barisModel, 1).toString();
-    
-    String statusKategori = tblKategori.getModel()
-        .getValueAt(barisModel, 2).toString();
+        String namaKategori = tblKategori.getModel()
+                .getValueAt(barisModel, 1).toString();
 
-statusKategoriDipilih = statusKategori;
+        String statusKategori = tblKategori.getModel()
+                .getValueAt(barisModel, 2).toString();
 
-btnNonaktifkan.setText(
-        statusKategori.equals("Aktif") ? "Nonaktifkan" : "Aktifkan"
-);
+        statusKategoriDipilih = statusKategori;
 
-    // Menampilkan data ke form
-    kodeKategoriDipilih = kodeKategori;
+        btnNonaktifkan.setText(
+                statusKategori.equals("Aktif") ? "Nonaktifkan" : "Aktifkan"
+        );
 
-    tKodeKategori.setText(kodeKategori);
-    tNamaKategori.setText(namaKategori);
+        // Menampilkan data ke form
+        kodeKategoriDipilih = kodeKategori;
 
-    // Mengubah tampilan menjadi mode ubah
-    lblTambahKategori.setText("Ubah Kategori");
-    btnSimpanKategori.setText("Simpan Perubahan");
+        tKodeKategori.setText(kodeKategori);
+        tNamaKategori.setText(namaKategori);
+
+        // Mengubah tampilan menjadi mode ubah
+        lblTambahKategori.setText("Ubah Kategori");
+        btnSimpanKategori.setText("Simpan Perubahan");
 
 
-        
-        
     }//GEN-LAST:event_tblKategoriMouseClicked
 
     private void btnNonaktifkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNonaktifkanActionPerformed
         // TODO add your handling code here:
 
-    if (kodeKategoriDipilih == null) {
-    return;
-}
+        if (kodeKategoriDipilih == null) {
+            return;
+        }
 
-    String statusBaru = statusKategoriDipilih.equals("Aktif")
-            ? "Nonaktif"
-            : "Aktif";
+        String statusBaru = statusKategoriDipilih.equals("Aktif")
+                ? "Nonaktif"
+                : "Aktif";
 
-    String pesan = statusBaru.equals("Nonaktif")
-            ? "Yakin ingin menonaktifkan kategori ini?"
-            : "Yakin ingin mengaktifkan kembali kategori ini?";
+        String pesan = statusBaru.equals("Nonaktif")
+                ? "Yakin ingin menonaktifkan kategori ini?"
+                : "Yakin ingin mengaktifkan kembali kategori ini?";
 
-    int pilihan = JOptionPane.showConfirmDialog(
-            this,
-            pesan,
-            "Konfirmasi",
-            JOptionPane.YES_NO_OPTION
-    );
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                pesan,
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION
+        );
 
-    if (pilihan != JOptionPane.YES_OPTION) {
-        return;
-    }
+        if (pilihan != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-    modelKategori kategori = new modelKategori(
-            kodeKategoriDipilih,
-            tNamaKategori.getText().trim(),
-            statusBaru
-    );
+        modelKategori kategori = new modelKategori(
+                kodeKategoriDipilih,
+                tNamaKategori.getText().trim(),
+                statusBaru
+        );
 
-    boolean berhasil = kategori.ubahStatus(statusBaru);
+        boolean berhasil = kategori.ubahStatus(statusBaru);
 
-    if (berhasil) {
-        JOptionPane.showMessageDialog(this,
-                "Status kategori berhasil diubah menjadi " + statusBaru);
+        if (berhasil) {
+            JOptionPane.showMessageDialog(this,
+                    "Status kategori berhasil diubah menjadi " + statusBaru);
 
-        loadTable();
-        resetForm();
-    } else {
-        JOptionPane.showMessageDialog(this,
-                "Gagal mengubah status kategori!");
-    }
+            loadTable();
+            resetForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Gagal mengubah status kategori!");
+        }
 
     }//GEN-LAST:event_btnNonaktifkanActionPerformed
 

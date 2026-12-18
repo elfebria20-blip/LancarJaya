@@ -14,6 +14,7 @@ import javax.swing.table.DefaultTableModel;
  * @author macproi52019
  */
 public class panelDataBarang extends javax.swing.JPanel {
+
     private String idPengguna;
 
     private modelDataBarang model = new modelDataBarang();
@@ -23,13 +24,13 @@ public class panelDataBarang extends javax.swing.JPanel {
      * Creates new form PanelTransaksi
      */
     public panelDataBarang(String idPengguna) {
-    this.idPengguna = idPengguna;
+        this.idPengguna = idPengguna;
 
-    initComponents();
-    loadKategori();
-    loadTable();
-    bersihkanForm();
-}
+        initComponents();
+        loadKategori();
+        loadTable();
+        bersihkanForm();
+    }
 
     private void loadKategori() {
         cKategoriBarang.removeAllItems();
@@ -42,26 +43,27 @@ public class panelDataBarang extends javax.swing.JPanel {
     }
 
     private void loadTable() {
-    DefaultTableModel tbl = new DefaultTableModel(
-            new Object[]{"Kode", "Nama", "Kategori", "Satuan", "Harga", "Stok", "Status"}, 0
-    );
+        DefaultTableModel tbl = new DefaultTableModel(
+                new Object[]{"Kode", "Nama", "Kategori", "Satuan", "Harga", "Stok", "Status"}, 0
+        );
 
-    List<modelDataBarang> daftar = model.tampilSemua();
+        List<modelDataBarang> daftar = model.tampilSemua();
 
-    for (modelDataBarang barang : daftar) {
-        tbl.addRow(new Object[]{
-            barang.getKode_barang(),
-            barang.getNama_barang(),
-            barang.getKategori(),
-            barang.getSatuan(),
-            barang.getHarga_jual(),
-            barang.getStok(),
-            barang.getStatus_barang()
-        });
+        for (modelDataBarang barang : daftar) {
+            tbl.addRow(new Object[]{
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKategori(),
+                barang.getSatuan(),
+                barang.getHarga_jual(),
+                barang.getStok(),
+                barang.getStatus_barang()
+            });
+        }
+
+        tblBarang.setModel(tbl);
     }
 
-    tblBarang.setModel(tbl);
-}
     private String buatKodeBarang() {
         int nomorTerbesar = 0;
 
@@ -98,10 +100,10 @@ public class panelDataBarang extends javax.swing.JPanel {
                 tKodeBarang.setText(barang.getKode_barang());
                 tNamaBarang.setText(barang.getNama_barang());
 
-loadKategori();
-cKategoriBarang.setSelectedItem(barang.getKategori());
+                loadKategori();
+                cKategoriBarang.setSelectedItem(barang.getKategori());
 
-cSatuanBarang.setSelectedItem(barang.getSatuan());
+                cSatuanBarang.setSelectedItem(barang.getSatuan());
                 tHargaBeli.setText(barang.getHarga_beli().toString());
                 tHargaJual.setText(barang.getHarga_jual().toString());
                 tStokAwal.setText(String.valueOf(barang.getStok()));
@@ -109,14 +111,14 @@ cSatuanBarang.setSelectedItem(barang.getSatuan());
 
                 modeUbah = true;
                 tKodeBarang.setEnabled(false);
-                
+
                 btnNonaktifkan.setEnabled(true);
 
-if ("Nonaktif".equals(barang.getStatus_barang())) {
-    btnNonaktifkan.setText("Aktifkan");
-} else {
-    btnNonaktifkan.setText("Nonaktifkan");
-}
+                if ("Nonaktif".equals(barang.getStatus_barang())) {
+                    btnNonaktifkan.setText("Aktifkan");
+                } else {
+                    btnNonaktifkan.setText("Nonaktifkan");
+                }
 
                 // Ubah tampilan form
                 lblTambahBarang.setText("Ubah Barang");
@@ -129,8 +131,8 @@ if ("Nonaktif".equals(barang.getStatus_barang())) {
     private void bersihkanForm() {
         tKodeBarang.setText(buatKodeBarang());
         tNamaBarang.setText("");
-       loadKategori();
-cKategoriBarang.setSelectedIndex(-1);
+        loadKategori();
+        cKategoriBarang.setSelectedIndex(-1);
         cSatuanBarang.setSelectedIndex(-1);
         tHargaBeli.setText("");
         tHargaJual.setText("");
@@ -139,9 +141,9 @@ cKategoriBarang.setSelectedIndex(-1);
 
         modeUbah = false;
         tKodeBarang.setEnabled(true);
-        
-       btnNonaktifkan.setEnabled(false);
-btnNonaktifkan.setText("Nonaktifkan");
+
+        btnNonaktifkan.setEnabled(false);
+        btnNonaktifkan.setText("Nonaktifkan");
 
         // Kembalikan tampilan ke mode tambah
         lblTambahBarang.setText("Tambah Barang");
@@ -711,10 +713,11 @@ btnNonaktifkan.setText("Nonaktifkan");
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(containerKeranjang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(containerDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 1030, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(containerKeranjang, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 930, Short.MAX_VALUE)
+                    .addComponent(containerDaftarBarang, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 100, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -768,9 +771,9 @@ btnNonaktifkan.setText("Nonaktifkan");
             boolean berhasil;
 
             if (modeUbah) {
-    model.setStok(Integer.parseInt(tStokAwal.getText().trim()));
-    berhasil = model.ubah(idPengguna);
-} else {
+                model.setStok(Integer.parseInt(tStokAwal.getText().trim()));
+                berhasil = model.ubah(idPengguna);
+            } else {
                 int stokAwal = Integer.parseInt(tStokAwal.getText().trim());
 
                 if (stokAwal < 0) {
@@ -780,7 +783,7 @@ btnNonaktifkan.setText("Nonaktifkan");
                 }
 
                 model.setStok(stokAwal);
-               berhasil = model.tambah(idPengguna);
+                berhasil = model.tambah(idPengguna);
             }
 
             if (berhasil) {
@@ -808,28 +811,27 @@ btnNonaktifkan.setText("Nonaktifkan");
     private void tCariBarangKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariBarangKeyReleased
         // TODO add your handling code here:
 
-    String keyword = tCariBarang.getText().trim();
+        String keyword = tCariBarang.getText().trim();
 
-    DefaultTableModel tbl = new DefaultTableModel(
-            new Object[]{"Kode", "Nama", "Kategori", "Satuan", "Harga", "Stok", "Status"}, 0
-    );
+        DefaultTableModel tbl = new DefaultTableModel(
+                new Object[]{"Kode", "Nama", "Kategori", "Satuan", "Harga", "Stok", "Status"}, 0
+        );
 
-    List<modelDataBarang> daftar = model.cari(keyword);
+        List<modelDataBarang> daftar = model.cari(keyword);
 
-    for (modelDataBarang barang : daftar) {
-        tbl.addRow(new Object[]{
-            barang.getKode_barang(),
-            barang.getNama_barang(),
-            barang.getKategori(),
-            barang.getSatuan(),
-            barang.getHarga_jual(),
-            barang.getStok(),
-            barang.getStatus_barang()
-        });
-    }
+        for (modelDataBarang barang : daftar) {
+            tbl.addRow(new Object[]{
+                barang.getKode_barang(),
+                barang.getNama_barang(),
+                barang.getKategori(),
+                barang.getSatuan(),
+                barang.getHarga_jual(),
+                barang.getStok(),
+                barang.getStatus_barang()
+            });
+        }
 
-    tblBarang.setModel(tbl);
-
+        tblBarang.setModel(tbl);
 
 
     }//GEN-LAST:event_tCariBarangKeyReleased
@@ -843,46 +845,46 @@ btnNonaktifkan.setText("Nonaktifkan");
     private void btnNonaktifkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNonaktifkanActionPerformed
         // TODO add your handling code here:
 
-    if (tKodeBarang.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Pilih barang terlebih dahulu!");
-        return;
-    }
-
-    String statusBaru;
-    String aksi;
-    String konfirmasiPesan;
-
-    if (btnNonaktifkan.getText().equals("Aktifkan")) {
-        statusBaru = "Aktif";
-        aksi = "diaktifkan";
-        konfirmasiPesan = "Apakah kamu yakin ingin mengaktifkan barang ini?";
-    } else {
-        statusBaru = "Nonaktif";
-        aksi = "dinonaktifkan";
-        konfirmasiPesan = "Apakah kamu yakin ingin menonaktifkan barang ini?";
-    }
-
-    int konfirmasi = JOptionPane.showConfirmDialog(
-            this,
-            konfirmasiPesan,
-            "Konfirmasi Barang",
-            JOptionPane.YES_NO_OPTION
-    );
-
-    if (konfirmasi == JOptionPane.YES_OPTION) {
-        model.setKode_barang(tKodeBarang.getText().trim());
-
-        if (model.ubahStatus(statusBaru)) {
+        if (tKodeBarang.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                    "Barang berhasil " + aksi + "!");
-            loadTable();
-            bersihkanForm();
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Barang gagal " + aksi + "!");
+                    "Pilih barang terlebih dahulu!");
+            return;
         }
-    }
+
+        String statusBaru;
+        String aksi;
+        String konfirmasiPesan;
+
+        if (btnNonaktifkan.getText().equals("Aktifkan")) {
+            statusBaru = "Aktif";
+            aksi = "diaktifkan";
+            konfirmasiPesan = "Apakah kamu yakin ingin mengaktifkan barang ini?";
+        } else {
+            statusBaru = "Nonaktif";
+            aksi = "dinonaktifkan";
+            konfirmasiPesan = "Apakah kamu yakin ingin menonaktifkan barang ini?";
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                konfirmasiPesan,
+                "Konfirmasi Barang",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            model.setKode_barang(tKodeBarang.getText().trim());
+
+            if (model.ubahStatus(statusBaru)) {
+                JOptionPane.showMessageDialog(this,
+                        "Barang berhasil " + aksi + "!");
+                loadTable();
+                bersihkanForm();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Barang gagal " + aksi + "!");
+            }
+        }
 
 
     }//GEN-LAST:event_btnNonaktifkanActionPerformed

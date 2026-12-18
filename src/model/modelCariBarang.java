@@ -15,15 +15,13 @@ public class modelCariBarang {
         List<modelDataBarang> daftarBarang = new ArrayList<>();
         String safeKeyword = (keyword == null) ? "" : keyword.trim();
 
-        
-String sql = "SELECT b.kode_barang, b.kode_kategori, k.nama_kategori, "
-        + "b.nama_barang, b.satuan, b.harga_beli, b.harga_jual, b.stok, b.stok_minimum "
-        + "FROM barang b "
-        + "LEFT JOIN kategori k ON b.kode_kategori = k.kode_kategori "
-        + "WHERE b.status_barang = 'Aktif' "
-        + "AND (b.kode_barang LIKE ? OR b.nama_barang LIKE ?) "
-        + "ORDER BY b.kode_barang ASC";
-
+        String sql = "SELECT b.kode_barang, b.kode_kategori, k.nama_kategori, "
+                + "b.nama_barang, b.satuan, b.harga_beli, b.harga_jual, b.stok, b.stok_minimum "
+                + "FROM barang b "
+                + "LEFT JOIN kategori k ON b.kode_kategori = k.kode_kategori "
+                + "WHERE b.status_barang = 'Aktif' "
+                + "AND (b.kode_barang LIKE ? OR b.nama_barang LIKE ?) "
+                + "ORDER BY b.kode_barang ASC";
 
         try (Connection conn = koneksi.getConnection()) {
 

@@ -74,8 +74,7 @@ public class modelLaporan {
             return daftar;
         }
 
-        try (Connection conn = koneksi.getConnection();
-             CallableStatement ps = conn.prepareCall(sql)) {
+        try (Connection conn = koneksi.getConnection(); CallableStatement ps = conn.prepareCall(sql)) {
 
             ps.setString(1, tanggal);
 
@@ -108,16 +107,16 @@ public class modelLaporan {
                     } else {
 
                         daftar.add(new Object[]{
-    rs.getTimestamp("tanggal_masuk"),
-    rs.getString("no_barang_masuk"),
-    rs.getString("kode_barang"),
-    rs.getString("nama_barang"),
-    rs.getInt("jumlah"),
-    rs.getString("satuan"),
-    rs.getBigDecimal("harga_beli"),
-    rs.getBigDecimal("total_modal"),
-    rs.getString("nama_pengguna")
-});
+                            rs.getTimestamp("tanggal_masuk"),
+                            rs.getString("no_barang_masuk"),
+                            rs.getString("kode_barang"),
+                            rs.getString("nama_barang"),
+                            rs.getInt("jumlah"),
+                            rs.getString("satuan"),
+                            rs.getBigDecimal("harga_beli"),
+                            rs.getBigDecimal("total_modal"),
+                            rs.getString("nama_pengguna")
+                        });
                     }
                 }
             }
@@ -176,8 +175,7 @@ public class modelLaporan {
             return hasil;
         }
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, tanggal);
 

@@ -36,28 +36,30 @@ public class PopupBayar extends javax.swing.JDialog {
     private String idPengguna;
     private String noTransaksi;
     private javax.swing.JPanel panelQris;
-    
+
     private javax.swing.JPanel panelTunai;
-private javax.swing.JPanel panelKonten;
-private java.awt.CardLayout layoutMetode;
+    private javax.swing.JPanel panelKonten;
+    private java.awt.CardLayout layoutMetode;
+
     /**
      * Creates new form PopupBayar
      */
     public PopupBayar(java.awt.Frame parent, boolean modal,
-        java.util.List<cardKeranjang> keranjang,
-        String idPengguna, String noTransaksi) {
+            java.util.List<cardKeranjang> keranjang,
+            String idPengguna, String noTransaksi) {
 
-    super(parent, modal);
-    initComponents();
-buatPanelQris();
-buatPanelMetode();
+        super(parent, modal);
+        initComponents();
+        buatPanelQris();
+        buatPanelMetode();
 
-    this.daftarKeranjang = keranjang;
-    this.idPengguna = idPengguna;
-    this.noTransaksi = noTransaksi;
+        this.daftarKeranjang = keranjang;
+        this.idPengguna = idPengguna;
+        this.noTransaksi = noTransaksi;
 
-    aturPembayaran();
-}
+        aturPembayaran();
+    }
+
     // Mengatur total belanja yang harus dibayar
     public void setTotalBayar(BigDecimal total) {
         totalBayar = total;
@@ -90,24 +92,25 @@ buatPanelMetode();
         return metodePembayaran;
     }
 
-private void hitungKembalian() {
-    try {
-        String nominal = txtNominal.getText()
-                .replaceAll("[^0-9]", "");
+    private void hitungKembalian() {
+        try {
+            String nominal = txtNominal.getText()
+                    .replaceAll("[^0-9]", "");
 
-        BigDecimal bayar = nominal.isEmpty()
-                ? BigDecimal.ZERO
-                : new BigDecimal(nominal);
+            BigDecimal bayar = nominal.isEmpty()
+                    ? BigDecimal.ZERO
+                    : new BigDecimal(nominal);
 
-        kembalian = pembayaranAktif.hitungKembalian(totalBayar, bayar);
+            kembalian = pembayaranAktif.hitungKembalian(totalBayar, bayar);
 
-        lblKembalian.setText(FormatUang.formatRupiah(kembalian));
+            lblKembalian.setText(FormatUang.formatRupiah(kembalian));
 
-    } catch (Exception e) {
-        kembalian = BigDecimal.ZERO;
-        lblKembalian.setText(FormatUang.formatRupiah(kembalian));
+        } catch (Exception e) {
+            kembalian = BigDecimal.ZERO;
+            lblKembalian.setText(FormatUang.formatRupiah(kembalian));
+        }
     }
-}
+
     private void aturPembayaran() {
 
         // Membuat pilihan Tunai dan QRIS hanya bisa dipilih satu
@@ -121,23 +124,23 @@ private void hitungKembalian() {
         btnTunai.addActionListener(e -> {
             metodePembayaran = "Tunai";
             pembayaranAktif = new PembayaranTunai();
-             tampilkanMetode("TUNAI");
+            tampilkanMetode("TUNAI");
             txtNominal.setEnabled(true);
             txtNominal.setText(totalBayar.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());
             hitungKembalian();
-           
+
         });
 
         // Pilihan pembayaran QRIS
         btnQris.addActionListener(e -> {
-    metodePembayaran = "QRIS";
-    pembayaranAktif = new PembayaranQris();
-      tampilkanMetode("QRIS");
-    txtNominal.setText(totalBayar.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());
-    txtNominal.setEnabled(false);
-    hitungKembalian();
-  
-});
+            metodePembayaran = "QRIS";
+            pembayaranAktif = new PembayaranQris();
+            tampilkanMetode("QRIS");
+            txtNominal.setText(totalBayar.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());
+            txtNominal.setEnabled(false);
+            hitungKembalian();
+
+        });
 
         // Menghitung kembalian ketika nominal diubah
         txtNominal.getDocument().addDocumentListener(
@@ -158,199 +161,197 @@ private void hitungKembalian() {
             }
         });
     }
-    
+
     private void buatPanelQris() {
-    panelQris = new javax.swing.JPanel(
-            new java.awt.BorderLayout());
+        panelQris = new javax.swing.JPanel(
+                new java.awt.BorderLayout());
 
-    panelQris.setBackground(new java.awt.Color(248, 248, 248));
-    panelQris.setBorder(
-            javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelQris.setBackground(new java.awt.Color(248, 248, 248));
+        panelQris.setBorder(
+                javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-    javax.swing.ImageIcon icon = new javax.swing.ImageIcon(
-            getClass().getResource("/view/icon/qris-lancar-jaya.png"));
+        javax.swing.ImageIcon icon = new javax.swing.ImageIcon(
+                getClass().getResource("/view/icon/qris-lancar-jaya.png"));
 
-   int lebar = 380;
-int tinggi = (icon.getIconHeight() * lebar)
-        / icon.getIconWidth();
+        int lebar = 380;
+        int tinggi = (icon.getIconHeight() * lebar)
+                / icon.getIconWidth();
 
-Image gambar = icon.getImage().getScaledInstance(
-        lebar, tinggi, Image.SCALE_SMOOTH);
+        Image gambar = icon.getImage().getScaledInstance(
+                lebar, tinggi, Image.SCALE_SMOOTH);
 
-    javax.swing.JLabel lblQris = new javax.swing.JLabel(
-            new javax.swing.ImageIcon(gambar));
+        javax.swing.JLabel lblQris = new javax.swing.JLabel(
+                new javax.swing.ImageIcon(gambar));
 
-    lblQris.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblQris.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
-    javax.swing.JLabel lblPesan = new javax.swing.JLabel(
-            "Scan QRIS GoPay untuk melakukan pembayaran",
-            javax.swing.SwingConstants.CENTER);
+        javax.swing.JLabel lblPesan = new javax.swing.JLabel(
+                "Scan QRIS GoPay untuk melakukan pembayaran",
+                javax.swing.SwingConstants.CENTER);
 
-    lblPesan.setFont(new java.awt.Font(
-            "Plus Jakarta Sans", java.awt.Font.PLAIN, 12));
+        lblPesan.setFont(new java.awt.Font(
+                "Plus Jakarta Sans", java.awt.Font.PLAIN, 12));
 
-    panelQris.add(lblQris, java.awt.BorderLayout.CENTER);
-    panelQris.add(lblPesan, java.awt.BorderLayout.SOUTH);
-}
+        panelQris.add(lblQris, java.awt.BorderLayout.CENTER);
+        panelQris.add(lblPesan, java.awt.BorderLayout.SOUTH);
+    }
+
     private void buatPanelMetode() {
-    layoutMetode = new java.awt.CardLayout();
+        layoutMetode = new java.awt.CardLayout();
 
-    panelKonten = new javax.swing.JPanel(layoutMetode);
-    panelTunai = new javax.swing.JPanel();
+        panelKonten = new javax.swing.JPanel(layoutMetode);
+        panelTunai = new javax.swing.JPanel();
 
-    panelTunai.setLayout(new javax.swing.BoxLayout(
-            panelTunai, javax.swing.BoxLayout.Y_AXIS));
+        panelTunai.setLayout(new javax.swing.BoxLayout(
+                panelTunai, javax.swing.BoxLayout.Y_AXIS));
 
-    panelTunai.setBackground(panelJumlahPembayaran.getBackground());
-    lblJumlahPembayaran.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        panelTunai.setBackground(panelJumlahPembayaran.getBackground());
+        lblJumlahPembayaran.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
 
-    panelTunai.add(lblJumlahPembayaran);
-panelTunai.add(javax.swing.Box.createVerticalStrut(8));
+        panelTunai.add(lblJumlahPembayaran);
+        panelTunai.add(javax.swing.Box.createVerticalStrut(8));
 
-panelInput.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-panelTunai.add(panelInput);
+        panelInput.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        panelTunai.add(panelInput);
 
-panelTunai.add(javax.swing.Box.createVerticalStrut(8));
-panelKembalian.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-panelTunai.add(panelKembalian);
+        panelTunai.add(javax.swing.Box.createVerticalStrut(8));
+        panelKembalian.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        panelTunai.add(panelKembalian);
 
-    panelKonten.add(panelTunai, "TUNAI");
-    panelKonten.add(panelQris, "QRIS");
+        panelKonten.add(panelTunai, "TUNAI");
+        panelKonten.add(panelQris, "QRIS");
 
-    panelJumlahPembayaran.removeAll();
-    panelJumlahPembayaran.setLayout(new java.awt.BorderLayout());
-    panelJumlahPembayaran.add(panelKonten, java.awt.BorderLayout.CENTER);
+        panelJumlahPembayaran.removeAll();
+        panelJumlahPembayaran.setLayout(new java.awt.BorderLayout());
+        panelJumlahPembayaran.add(panelKonten, java.awt.BorderLayout.CENTER);
 
-    layoutMetode.show(panelKonten, "TUNAI");
+        layoutMetode.show(panelKonten, "TUNAI");
 
-    panelJumlahPembayaran.revalidate();
-    panelJumlahPembayaran.repaint();
-}
-    
+        panelJumlahPembayaran.revalidate();
+        panelJumlahPembayaran.repaint();
+    }
+
     private void tampilkanMetode(String metode) {
-    layoutMetode.show(panelKonten, metode);
+        layoutMetode.show(panelKonten, metode);
 
-    panelKonten.revalidate();
-    panelKonten.repaint();
-}
+        panelKonten.revalidate();
+        panelKonten.repaint();
+    }
 
-    
+    private void prosesPembayaran() {
 
-private void prosesPembayaran() {
+        try {
+            if (totalBayar == null || totalBayar.compareTo(BigDecimal.ZERO) <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Total pembayaran tidak valid!");
+                return;
+            }
 
-    try {
-        if (totalBayar == null || totalBayar.compareTo(BigDecimal.ZERO) <= 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Total pembayaran tidak valid!");
-            return;
-        }
+            if (metodePembayaran.equals("QRIS")) {
 
-        if (metodePembayaran.equals("QRIS")) {
+                int konfirmasi = JOptionPane.showConfirmDialog(
+                        this,
+                        "Apakah pembayaran QRIS sebesar "
+                        + FormatUang.formatRupiah(totalBayar)
+                        + " sudah diterima dan berhasil diverifikasi?",
+                        "Konfirmasi Pembayaran QRIS",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE
+                );
 
-            int konfirmasi = JOptionPane.showConfirmDialog(
-                    this,
-                    "Apakah pembayaran QRIS sebesar "
-                    + FormatUang.formatRupiah(totalBayar)
-                    + " sudah diterima dan berhasil diverifikasi?",
-                    "Konfirmasi Pembayaran QRIS",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE
+                if (konfirmasi != JOptionPane.YES_OPTION) {
+                    return;
+                }
+
+                uangDibayar = totalBayar;
+                kembalian = BigDecimal.ZERO;
+
+            } else {
+
+                String nominal = txtNominal.getText().trim()
+                        .replaceAll("[^0-9]", "");
+
+                if (nominal.isEmpty()) {
+                    JOptionPane.showMessageDialog(this,
+                            "Masukkan nominal pembayaran!");
+                    return;
+                }
+
+                uangDibayar = new BigDecimal(nominal);
+
+                if (uangDibayar.compareTo(BigDecimal.ZERO) <= 0) {
+                    JOptionPane.showMessageDialog(this,
+                            "Nominal pembayaran harus lebih dari Rp0!");
+                    return;
+                }
+
+                if (uangDibayar.compareTo(totalBayar) < 0) {
+                    JOptionPane.showMessageDialog(this,
+                            "Uang pembayaran masih kurang!");
+                    return;
+                }
+
+                kembalian = uangDibayar.subtract(totalBayar);
+            }
+
+            java.util.List<Object[]> detailKeranjang = new ArrayList<>();
+
+            for (cardKeranjang card : daftarKeranjang) {
+                detailKeranjang.add(new Object[]{
+                    card.getKodeBarang(),
+                    card.getNamaBarang(),
+                    card.getJumlah(),
+                    card.getHargaBarang(),
+                    card.getSubtotal()
+                });
+            }
+
+            modelTransaksi model = new modelTransaksi();
+
+            boolean berhasil = model.simpanTransaksi(
+                    noTransaksi,
+                    idPengguna,
+                    totalBayar,
+                    metodePembayaran,
+                    uangDibayar,
+                    kembalian,
+                    detailKeranjang
             );
 
-            if (konfirmasi != JOptionPane.YES_OPTION) {
-                return;
-            }
-
-            uangDibayar = totalBayar;
-            kembalian = BigDecimal.ZERO;
-
-        } else {
-
-            String nominal = txtNominal.getText().trim()
-                    .replaceAll("[^0-9]", "");
-
-            if (nominal.isEmpty()) {
+            if (!berhasil) {
                 JOptionPane.showMessageDialog(this,
-                        "Masukkan nominal pembayaran!");
+                        "Transaksi gagal disimpan ke database!");
                 return;
             }
 
-            uangDibayar = new BigDecimal(nominal);
+            pembayaranBerhasil = true;
 
-            if (uangDibayar.compareTo(BigDecimal.ZERO) <= 0) {
-                JOptionPane.showMessageDialog(this,
-                        "Nominal pembayaran harus lebih dari Rp0!");
-                return;
-            }
+            modelPengguna penggunaModel = new modelPengguna();
+            String namaKasir = penggunaModel.getNamaPenggunaById(idPengguna);
 
-            if (uangDibayar.compareTo(totalBayar) < 0) {
-                JOptionPane.showMessageDialog(this,
-                        "Uang pembayaran masih kurang!");
-                return;
-            }
+            PratinjauStruk preview = new PratinjauStruk(
+                    daftarKeranjang,
+                    noTransaksi,
+                    namaKasir
+            );
 
-            kembalian = uangDibayar.subtract(totalBayar);
-        }
+            preview.setDataPembayaran(
+                    totalBayar,
+                    metodePembayaran,
+                    uangDibayar,
+                    kembalian
+            );
 
-        java.util.List<Object[]> detailKeranjang = new ArrayList<>();
+            preview.setLocationRelativeTo(null);
+            preview.setVisible(true);
 
-        for (cardKeranjang card : daftarKeranjang) {
-            detailKeranjang.add(new Object[]{
-                card.getKodeBarang(),
-                card.getNamaBarang(),
-                card.getJumlah(),
-                card.getHargaBarang(),
-                card.getSubtotal()
-            });
-        }
+            dispose();
 
-        modelTransaksi model = new modelTransaksi();
-
-        boolean berhasil = model.simpanTransaksi(
-                noTransaksi,
-                idPengguna,
-                totalBayar,
-                metodePembayaran,
-                uangDibayar,
-                kembalian,
-                detailKeranjang
-        );
-
-        if (!berhasil) {
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
-                    "Transaksi gagal disimpan ke database!");
-            return;
+                    "Masukkan nominal pembayaran yang valid!");
         }
-
-        pembayaranBerhasil = true;
-
-        modelPengguna penggunaModel = new modelPengguna();
-        String namaKasir = penggunaModel.getNamaPenggunaById(idPengguna);
-
-        PratinjauStruk preview = new PratinjauStruk(
-                daftarKeranjang,
-                noTransaksi,
-                namaKasir
-        );
-
-        preview.setDataPembayaran(
-                totalBayar,
-                metodePembayaran,
-                uangDibayar,
-                kembalian
-        );
-
-        preview.setLocationRelativeTo(null);
-        preview.setVisible(true);
-
-        dispose();
-
-    } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(this,
-                "Masukkan nominal pembayaran yang valid!");
     }
-}
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -675,12 +676,12 @@ private void prosesPembayaran() {
             @Override
             public void run() {
                 PopupBayar dialog = new PopupBayar(
-        new javax.swing.JFrame(),
-        true,
-        new java.util.ArrayList<cardKeranjang>(),
-        "",
-        "TRX-TEST"
-);
+                        new javax.swing.JFrame(),
+                        true,
+                        new java.util.ArrayList<cardKeranjang>(),
+                        "",
+                        "TRX-TEST"
+                );
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

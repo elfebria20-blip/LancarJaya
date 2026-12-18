@@ -29,22 +29,22 @@ public class PratinjauStruk extends javax.swing.JDialog {
     /**
      * Creates new form PopupBayar
      */
-   public PratinjauStruk(
-        List<cardKeranjang> keranjang,
-        String noTransaksi,
-        String namaKasir) {
-    initComponents();
+    public PratinjauStruk(
+            List<cardKeranjang> keranjang,
+            String noTransaksi,
+            String namaKasir) {
+        initComponents();
 
-    lblNoTransaksi.setText(noTransaksi);
-    
-    lblNamaKasir.setText(namaKasir);
+        lblNoTransaksi.setText(noTransaksi);
 
-    LocalDateTime sekarang = LocalDateTime.now();
+        lblNamaKasir.setText(namaKasir);
 
-    DateTimeFormatter formatTanggal =
-            DateTimeFormatter.ofPattern("dd-MM-yyyy | HH.mm");
+        LocalDateTime sekarang = LocalDateTime.now();
 
-    lblTanggalWaktu.setText(sekarang.format(formatTanggal));
+        DateTimeFormatter formatTanggal
+                = DateTimeFormatter.ofPattern("dd-MM-yyyy | HH.mm");
+
+        lblTanggalWaktu.setText(sekarang.format(formatTanggal));
 
         strukContent.removeAll();
         strukContent.setLayout(new javax.swing.BoxLayout(
@@ -468,83 +468,83 @@ public class PratinjauStruk extends javax.swing.JDialog {
     private void btnCetakActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakActionPerformed
         // TODO add your handling code here:
 
-    // Periksa apakah printer tersedia
-    if (PrinterJob.lookupPrintServices().length == 0) {
-        JOptionPane.showMessageDialog(this,
-                "Printer belum tersedia. Silakan hubungkan printer terlebih dahulu!",
-                "Printer Tidak Ditemukan",
-                JOptionPane.WARNING_MESSAGE);
-        return;
-    }
+        // Periksa apakah printer tersedia
+        if (PrinterJob.lookupPrintServices().length == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Printer belum tersedia. Silakan hubungkan printer terlebih dahulu!",
+                    "Printer Tidak Ditemukan",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-    PrinterJob printerJob = PrinterJob.getPrinterJob();
+        PrinterJob printerJob = PrinterJob.getPrinterJob();
 
-    printerJob.setJobName("Struk Toko Lancar Jaya");
+        printerJob.setJobName("Struk Toko Lancar Jaya");
 
-    printerJob.setPrintable(new Printable() {
+        printerJob.setPrintable(new Printable() {
 
-        @Override
-        public int print(Graphics graphics, PageFormat pageFormat,
-                int pageIndex) throws PrinterException {
+            @Override
+            public int print(Graphics graphics, PageFormat pageFormat,
+                    int pageIndex) throws PrinterException {
 
-            // Struk hanya dicetak dalam satu halaman
-            if (pageIndex > 0) {
-                return NO_SUCH_PAGE;
+                // Struk hanya dicetak dalam satu halaman
+                if (pageIndex > 0) {
+                    return NO_SUCH_PAGE;
+                }
+
+                Graphics2D g2d = (Graphics2D) graphics.create();
+
+                try {
+                    // Mengatur posisi awal cetak
+                    g2d.translate(
+                            pageFormat.getImageableX(),
+                            pageFormat.getImageableY()
+                    );
+
+                    // Mengambil ukuran struk
+                    Dimension ukuran = printStruk.getPreferredSize();
+
+                    double lebar = ukuran.width;
+                    double tinggi = ukuran.height;
+
+                    // Menghitung skala agar struk muat di kertas
+                    double skalaX = pageFormat.getImageableWidth() / lebar;
+                    double skalaY = pageFormat.getImageableHeight() / tinggi;
+
+                    double skala = Math.min(skalaX, skalaY);
+
+                    g2d.scale(skala, skala);
+
+                    // Mencetak tampilan struk
+                    printStruk.setSize(ukuran);
+                    printStruk.doLayout();
+                    printStruk.printAll(g2d);
+
+                } finally {
+                    g2d.dispose();
+                }
+
+                return PAGE_EXISTS;
             }
+        });
 
-            Graphics2D g2d = (Graphics2D) graphics.create();
+        // Menampilkan pilihan printer
+        if (printerJob.printDialog()) {
 
             try {
-                // Mengatur posisi awal cetak
-                g2d.translate(
-                        pageFormat.getImageableX(),
-                        pageFormat.getImageableY()
-                );
+                printerJob.print();
 
-                // Mengambil ukuran struk
-                Dimension ukuran = printStruk.getPreferredSize();
+                JOptionPane.showMessageDialog(this,
+                        "Struk berhasil dicetak!");
 
-                double lebar = ukuran.width;
-                double tinggi = ukuran.height;
+            } catch (PrinterException e) {
 
-                // Menghitung skala agar struk muat di kertas
-                double skalaX = pageFormat.getImageableWidth() / lebar;
-                double skalaY = pageFormat.getImageableHeight() / tinggi;
-
-                double skala = Math.min(skalaX, skalaY);
-
-                g2d.scale(skala, skala);
-
-                // Mencetak tampilan struk
-                printStruk.setSize(ukuran);
-                printStruk.doLayout();
-                printStruk.printAll(g2d);
-
-            } finally {
-                g2d.dispose();
+                JOptionPane.showMessageDialog(this,
+                        "Gagal mencetak struk: " + e.getMessage(),
+                        "Kesalahan Cetak",
+                        JOptionPane.ERROR_MESSAGE);
             }
-
-            return PAGE_EXISTS;
         }
-    });
-
-    // Menampilkan pilihan printer
-    if (printerJob.printDialog()) {
-
-        try {
-            printerJob.print();
-
-            JOptionPane.showMessageDialog(this,
-                    "Struk berhasil dicetak!");
-
-        } catch (PrinterException e) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Gagal mencetak struk: " + e.getMessage(),
-                    "Kesalahan Cetak",
-                    JOptionPane.ERROR_MESSAGE);
-        }
-    }
 
     }//GEN-LAST:event_btnCetakActionPerformed
 
@@ -574,10 +574,10 @@ public class PratinjauStruk extends javax.swing.JDialog {
             @Override
             public void run() {
                 PratinjauStruk dialog = new PratinjauStruk(
-        new java.util.ArrayList<cardKeranjang>(),
-        "TRX-TEST",
-        "Kasir Test"
-);
+                        new java.util.ArrayList<cardKeranjang>(),
+                        "TRX-TEST",
+                        "Kasir Test"
+                );
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

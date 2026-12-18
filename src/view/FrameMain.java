@@ -22,8 +22,8 @@ import model.session;
  * @author macproi52019
  */
 public class FrameMain extends javax.swing.JFrame {
-    
-   private modelPengguna penggunaLogin;
+
+    private modelPengguna penggunaLogin;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameMain.class.getName());
 
@@ -31,40 +31,40 @@ public class FrameMain extends javax.swing.JFrame {
      * Creates new form FrameMain
      */
     public FrameMain() {
-    this(null);
-}
-
-public FrameMain(modelPengguna pengguna) {
-    initComponents();
-
-    this.penggunaLogin = pengguna;
-
-aturTampilanModern();
-aturHakAkses();
-tampilkanTanggalJam();
-
-    if (penggunaLogin != null) {
-        lblMasukSebagai.setText(
-            "Masuk sebagai : " + penggunaLogin.getPeran()
-        );
+        this(null);
     }
 
-    if (session.isKasir()) {
-    setMenuAktif(btnTransaksi);
-    tampilkanPanel(new panelTransaksi(penggunaLogin.getId_pengguna()));
-} else {
-   setMenuAktif(btnTransaksi);
+    public FrameMain(modelPengguna pengguna) {
+        initComponents();
 
-if (penggunaLogin != null) {
-    tampilkanPanel(new panelTransaksi(
-            penggunaLogin.getId_pengguna()
-    ));
-} else {
-    tampilkanPanel(new panelKategori());
-}
-}
-    setLocationRelativeTo(null);
-}
+        this.penggunaLogin = pengguna;
+
+        aturTampilanModern();
+        aturHakAkses();
+        tampilkanTanggalJam();
+
+        if (penggunaLogin != null) {
+            lblMasukSebagai.setText(
+                    "Masuk sebagai : " + penggunaLogin.getPeran()
+            );
+        }
+
+        if (session.isKasir()) {
+            setMenuAktif(btnTransaksi);
+            tampilkanPanel(new panelTransaksi(penggunaLogin.getId_pengguna()));
+        } else {
+            setMenuAktif(btnTransaksi);
+
+            if (penggunaLogin != null) {
+                tampilkanPanel(new panelTransaksi(
+                        penggunaLogin.getId_pengguna()
+                ));
+            } else {
+                tampilkanPanel(new panelKategori());
+            }
+        }
+        setLocationRelativeTo(null);
+    }
 
     private void tampilkanPanel(JPanel panel) {
         contentPanel.removeAll();
@@ -73,17 +73,17 @@ if (penggunaLogin != null) {
         contentPanel.revalidate();
         contentPanel.repaint();
     }
-    
+
     private void aturHakAkses() {
 
-    boolean pemilik = session.isPemilik();
+        boolean pemilik = session.isPemilik();
 
-    btnDataBarang.setVisible(pemilik);
-    btnKategori.setVisible(pemilik);
-    btnBarangMasuk.setVisible(pemilik);
-    btnPengguna.setVisible(pemilik);
-    btnLaporan.setVisible(pemilik);
-}
+        btnDataBarang.setVisible(pemilik);
+        btnKategori.setVisible(pemilik);
+        btnBarangMasuk.setVisible(pemilik);
+        btnPengguna.setVisible(pemilik);
+        btnLaporan.setVisible(pemilik);
+    }
 
     private void tampilkanTanggalJam() {
         Timer timer = new Timer(1000, e -> {
@@ -506,15 +506,15 @@ if (penggunaLogin != null) {
 
     private void btnTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTransaksiActionPerformed
         // TODO add your handling code here:
-    setMenuAktif(btnTransaksi);
+        setMenuAktif(btnTransaksi);
 
-    if (penggunaLogin == null) {
-        JOptionPane.showMessageDialog(this,
-                "Silakan login terlebih dahulu.");
-        return;
-    }
+        if (penggunaLogin == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Silakan login terlebih dahulu.");
+            return;
+        }
 
-    tampilkanPanel(new panelTransaksi(penggunaLogin.getId_pengguna()));
+        tampilkanPanel(new panelTransaksi(penggunaLogin.getId_pengguna()));
 
     }//GEN-LAST:event_btnTransaksiActionPerformed
 
@@ -528,15 +528,15 @@ if (penggunaLogin != null) {
         // TODO add your handling code here:
         setMenuAktif(btnDataBarang);
 
-    if (penggunaLogin == null) {
-        JOptionPane.showMessageDialog(this,
-                "Silakan login terlebih dahulu!");
-        return;
-    }
+        if (penggunaLogin == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Silakan login terlebih dahulu!");
+            return;
+        }
 
-    tampilkanPanel(new panelDataBarang(
-            penggunaLogin.getId_pengguna()
-    ));
+        tampilkanPanel(new panelDataBarang(
+                penggunaLogin.getId_pengguna()
+        ));
     }//GEN-LAST:event_btnDataBarangActionPerformed
 
     private void btnKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKategoriActionPerformed
@@ -549,12 +549,12 @@ if (penggunaLogin != null) {
         // TODO add your handling code here:
         setMenuAktif(btnBarangMasuk);
 
-    if (penggunaLogin == null) {
-        JOptionPane.showMessageDialog(this, "Silakan login terlebih dahulu.");
-        return;
-    }
+        if (penggunaLogin == null) {
+            JOptionPane.showMessageDialog(this, "Silakan login terlebih dahulu.");
+            return;
+        }
 
-    tampilkanPanel(new panelBarangMasuk(penggunaLogin.getId_pengguna()));
+        tampilkanPanel(new panelBarangMasuk(penggunaLogin.getId_pengguna()));
     }//GEN-LAST:event_btnBarangMasukActionPerformed
 
     private void btnPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPenggunaActionPerformed
@@ -589,23 +589,22 @@ if (penggunaLogin != null) {
     /**
      * @param args the command line arguments
      */
-    
-public static void main(String args[]) {
+    public static void main(String args[]) {
 
-    // Mengatur tampilan menggunakan FlatLaf
-    try {
-        javax.swing.UIManager.setLookAndFeel(
-                new com.formdev.flatlaf.FlatLightLaf()
-        );
-    } catch (Exception e) {
-        e.printStackTrace();
+        // Mengatur tampilan menggunakan FlatLaf
+        try {
+            javax.swing.UIManager.setLookAndFeel(
+                    new com.formdev.flatlaf.FlatLightLaf()
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // Menjalankan aplikasi
+        java.awt.EventQueue.invokeLater(() -> {
+            new FrameMain().setVisible(true);
+        });
     }
-
-    // Menjalankan aplikasi
-    java.awt.EventQueue.invokeLater(() -> {
-        new FrameMain().setVisible(true);
-    });
-}
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

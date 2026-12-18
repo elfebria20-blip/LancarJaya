@@ -9,7 +9,6 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-
 /**
  *
  * @author macproi52019
@@ -19,127 +18,125 @@ public class panelPengguna extends javax.swing.JPanel {
     /**
      * Creates new form PanelTransaksi
      */
- 
-
     public panelPengguna() {
-    initComponents();
-    tUsername.setEditable(true);
-tUsername.setEnabled(true);
+        initComponents();
+        tUsername.setEditable(true);
+        tUsername.setEnabled(true);
 
-    // Kosongkan form
-    tID.setText("");
-    tNamaPengguna.setText("");
-    tUsername.setText("");
-    tPasswordPengguna.setText("");
+        // Kosongkan form
+        tID.setText("");
+        tNamaPengguna.setText("");
+        tUsername.setText("");
+        tPasswordPengguna.setText("");
 
-    // Password disembunyikan
-    tPasswordPengguna.setEchoChar('\u2022');
+        // Password disembunyikan
+        tPasswordPengguna.setEchoChar('\u2022');
 
-    // Tampilkan data pengguna
-    loadTable();
+        // Tampilkan data pengguna
+        loadTable();
 
-    // Klik tabel untuk memilih pengguna
-    tblPengguna.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent evt) {
-            pilihPengguna();
-        }
-    });
+        // Klik tabel untuk memilih pengguna
+        tblPengguna.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pilihPengguna();
+            }
+        });
 
-    // Tombol tampil/sembunyikan password
-    btnMata.addActionListener(evt -> {
-        if (btnMata.isSelected()) {
-            tPasswordPengguna.setEchoChar((char) 0);
-        } else {
-            tPasswordPengguna.setEchoChar('\u2022');
-        }
-    });
-}
-    
-    private void loadTable() {
-
-    DefaultTableModel model = new DefaultTableModel();
-
-    model.addColumn("No");
-    model.addColumn("Nama");
-    model.addColumn("Username");
-    model.addColumn("Peran");
-
-    modelPengguna pengguna = new modelPengguna();
-
-    List<modelPengguna> daftar = pengguna.tampilSemua();
-
-    int no = 1;
-
-    for (modelPengguna p : daftar) {
-
-        model.addRow(new Object[]{
-            no++,
-            p.getNama_pengguna(),
-            p.getUsername(),
-            p.getPeran()
+        // Tombol tampil/sembunyikan password
+        btnMata.addActionListener(evt -> {
+            if (btnMata.isSelected()) {
+                tPasswordPengguna.setEchoChar((char) 0);
+            } else {
+                tPasswordPengguna.setEchoChar('\u2022');
+            }
         });
     }
 
-    tblPengguna.setModel(model);
-}
-    
+    private void loadTable() {
+
+        DefaultTableModel model = new DefaultTableModel();
+
+        model.addColumn("No");
+        model.addColumn("Nama");
+        model.addColumn("Username");
+        model.addColumn("Peran");
+
+        modelPengguna pengguna = new modelPengguna();
+
+        List<modelPengguna> daftar = pengguna.tampilSemua();
+
+        int no = 1;
+
+        for (modelPengguna p : daftar) {
+
+            model.addRow(new Object[]{
+                no++,
+                p.getNama_pengguna(),
+                p.getUsername(),
+                p.getPeran()
+            });
+        }
+
+        tblPengguna.setModel(model);
+    }
+
     private void pilihPengguna() {
 
-    int baris = tblPengguna.getSelectedRow();
+        int baris = tblPengguna.getSelectedRow();
 
-    if (baris == -1) {
-        return;
-    }
+        if (baris == -1) {
+            return;
+        }
 
-    String username = tblPengguna.getValueAt(baris, 2).toString();
+        String username = tblPengguna.getValueAt(baris, 2).toString();
 
-    modelPengguna model = new modelPengguna();
+        modelPengguna model = new modelPengguna();
 
-    List<modelPengguna> daftar = model.tampilSemua();
+        List<modelPengguna> daftar = model.tampilSemua();
 
-    for (modelPengguna p : daftar) {
+        for (modelPengguna p : daftar) {
 
-        if (p.getUsername().equals(username)) {
+            if (p.getUsername().equals(username)) {
 
-            tID.setText(p.getId_pengguna());
-            tNamaPengguna.setText(p.getNama_pengguna());
-            tUsername.setText(p.getUsername());
+                tID.setText(p.getId_pengguna());
+                tNamaPengguna.setText(p.getNama_pengguna());
+                tUsername.setText(p.getUsername());
 
-            // Password tidak ditampilkan kembali
-            tPasswordPengguna.setText("");
+                // Password tidak ditampilkan kembali
+                tPasswordPengguna.setText("");
 
-            cPeranPengguna.setSelectedItem(p.getPeran());
+                cPeranPengguna.setSelectedItem(p.getPeran());
 
-            lblTambahPengguna.setText("Ubah Pengguna");
+                lblTambahPengguna.setText("Ubah Pengguna");
 
-            // ID tidak boleh berubah karena menjadi referensi tabel lain
-            tUsername.setEditable(false);
+                // ID tidak boleh berubah karena menjadi referensi tabel lain
+                tUsername.setEditable(false);
 
-            break;
+                break;
+            }
         }
     }
-}
-    
+
     private void bersihkanForm() {
 
-    tID.setText("");
-    tNamaPengguna.setText("");
-    tUsername.setText("");
-    tPasswordPengguna.setText("");
+        tID.setText("");
+        tNamaPengguna.setText("");
+        tUsername.setText("");
+        tPasswordPengguna.setText("");
 
-    cPeranPengguna.setSelectedIndex(0);
+        cPeranPengguna.setSelectedIndex(0);
 
-    tUsername.setEditable(true);
+        tUsername.setEditable(true);
 
-    lblTambahPengguna.setText("Tambah Pengguna");
+        lblTambahPengguna.setText("Tambah Pengguna");
 
-    tblPengguna.clearSelection();
+        tblPengguna.clearSelection();
 
-    btnMata.setSelected(false);
-    tPasswordPengguna.setEchoChar('\u2022');
-}
-    
+        btnMata.setSelected(false);
+        tPasswordPengguna.setEchoChar('\u2022');
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -504,107 +501,104 @@ tUsername.setEnabled(true);
     private void btnSimpanPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPenggunaActionPerformed
         // TODO add your handling code here:
 
-    String nama = tNamaPengguna.getText().trim();
-    String username = tUsername.getText().trim();
-    String password = new String(tPasswordPengguna.getPassword());
-    String peran = cPeranPengguna.getSelectedItem().toString();
+        String nama = tNamaPengguna.getText().trim();
+        String username = tUsername.getText().trim();
+        String password = new String(tPasswordPengguna.getPassword());
+        String peran = cPeranPengguna.getSelectedItem().toString();
 
-    if (nama.isEmpty() || username.isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Nama dan username harus diisi!");
-        return;
-    }
-
-    boolean berhasil;
-    modelPengguna pengguna = new modelPengguna();
-
-    pengguna.setUsername(username);
-    pengguna.setNama_pengguna(nama);
-    pengguna.setPassword(password);
-    pengguna.setPeran(peran);
-
-    if (tID.getText().isEmpty()) {
-
-        // TAMBAH PENGGUNA
-
-        if (password.isEmpty()) {
+        if (nama.isEmpty() || username.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                    "Password harus diisi!");
+                    "Nama dan username harus diisi!");
             return;
         }
 
-       pengguna.setId_pengguna();
+        boolean berhasil;
+        modelPengguna pengguna = new modelPengguna();
 
-        berhasil = pengguna.tambah();
+        pengguna.setUsername(username);
+        pengguna.setNama_pengguna(nama);
+        pengguna.setPassword(password);
+        pengguna.setPeran(peran);
 
-        JOptionPane.showMessageDialog(this,
-                berhasil ? "Pengguna berhasil ditambahkan!"
-                         : "Gagal menambahkan pengguna!");
+        if (tID.getText().isEmpty()) {
 
-    } else {
+            // TAMBAH PENGGUNA
+            if (password.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Password harus diisi!");
+                return;
+            }
 
-        // UBAH PENGGUNA
+            pengguna.setId_pengguna();
 
-        pengguna.setId_pengguna(tID.getText());
+            berhasil = pengguna.tambah();
 
-        berhasil = pengguna.ubah();
+            JOptionPane.showMessageDialog(this,
+                    berhasil ? "Pengguna berhasil ditambahkan!"
+                            : "Gagal menambahkan pengguna!");
 
-        JOptionPane.showMessageDialog(this,
-                berhasil ? "Data pengguna berhasil diubah!"
-                         : "Gagal mengubah data pengguna!");
-    }
+        } else {
 
-    if (berhasil) {
-        loadTable();
-        bersihkanForm();
-    }
-         
-    
+            // UBAH PENGGUNA
+            pengguna.setId_pengguna(tID.getText());
+
+            berhasil = pengguna.ubah();
+
+            JOptionPane.showMessageDialog(this,
+                    berhasil ? "Data pengguna berhasil diubah!"
+                            : "Gagal mengubah data pengguna!");
+        }
+
+        if (berhasil) {
+            loadTable();
+            bersihkanForm();
+        }
+
+
     }//GEN-LAST:event_btnSimpanPenggunaActionPerformed
 
     private void btnHapusPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusPenggunaActionPerformed
 
-
-    if (tID.getText().isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Pilih pengguna yang ingin dihapus!");
-        return;
-    }
-
-    int konfirmasi = JOptionPane.showConfirmDialog(
-            this,
-            "Apakah kamu yakin ingin menghapus pengguna ini?",
-            "Konfirmasi Hapus",
-            JOptionPane.YES_NO_OPTION
-    );
-
-    if (konfirmasi == JOptionPane.YES_OPTION) {
-
-        modelPengguna pengguna = new modelPengguna();
-
-        pengguna.setId_pengguna(tID.getText());
-
-        boolean berhasil = pengguna.hapus();
-
-        if (berhasil) {
+        if (tID.getText().isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                    "Pengguna berhasil dihapus!");
-
-            loadTable();
-            bersihkanForm();
-
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Pengguna gagal dihapus!\n"
-                    + "Pengguna mungkin masih digunakan dalam transaksi atau riwayat stok.");
+                    "Pilih pengguna yang ingin dihapus!");
+            return;
         }
-    }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Apakah kamu yakin ingin menghapus pengguna ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+
+            modelPengguna pengguna = new modelPengguna();
+
+            pengguna.setId_pengguna(tID.getText());
+
+            boolean berhasil = pengguna.hapus();
+
+            if (berhasil) {
+                JOptionPane.showMessageDialog(this,
+                        "Pengguna berhasil dihapus!");
+
+                loadTable();
+                bersihkanForm();
+
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Pengguna gagal dihapus!\n"
+                        + "Pengguna mungkin masih digunakan dalam transaksi atau riwayat stok.");
+            }
+        }
 
 
     }//GEN-LAST:event_btnHapusPenggunaActionPerformed
 
     private void btnBatalPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalPenggunaActionPerformed
-      bersihkanForm();
+        bersihkanForm();
     }//GEN-LAST:event_btnBatalPenggunaActionPerformed
 
 

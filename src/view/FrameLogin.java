@@ -309,45 +309,44 @@ public class FrameLogin extends javax.swing.JFrame {
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
-        
-    modelPengguna pengguna = new modelPengguna();
 
-    pengguna.setUsername(tUsername.getText().trim());
-    pengguna.setPassword(new String(tPassword.getPassword()));
+        modelPengguna pengguna = new modelPengguna();
 
-    boolean berhasil = pengguna.login();
+        pengguna.setUsername(tUsername.getText().trim());
+        pengguna.setPassword(new String(tPassword.getPassword()));
 
-if (berhasil) {
-    String roleDipilih = cRole.getSelectedItem().toString();
-    String roleDatabase = pengguna.getPeran();
+        boolean berhasil = pengguna.login();
 
-    boolean roleSesuai = roleDipilih.equalsIgnoreCase(roleDatabase)
-            || (roleDipilih.equalsIgnoreCase("Pemilik Toko")
-            && roleDatabase.equalsIgnoreCase("Pemilik"));
+        if (berhasil) {
+            String roleDipilih = cRole.getSelectedItem().toString();
+            String roleDatabase = pengguna.getPeran();
 
-    if (!roleSesuai) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Role tidak sesuai dengan akun pengguna!"
-        );
-        return;
-    }
+            boolean roleSesuai = roleDipilih.equalsIgnoreCase(roleDatabase)
+                    || (roleDipilih.equalsIgnoreCase("Pemilik Toko")
+                    && roleDatabase.equalsIgnoreCase("Pemilik"));
 
-    session.idPengguna = pengguna.getId_pengguna();
-    session.namaPengguna = pengguna.getNama_pengguna();
-    session.username = pengguna.getUsername();
-    session.role = pengguna.getPeran();
+            if (!roleSesuai) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Role tidak sesuai dengan akun pengguna!"
+                );
+                return;
+            }
 
-    new FrameMain(pengguna).setVisible(true);
-    dispose();
+            session.idPengguna = pengguna.getId_pengguna();
+            session.namaPengguna = pengguna.getNama_pengguna();
+            session.username = pengguna.getUsername();
+            session.role = pengguna.getPeran();
 
-} else {
-    JOptionPane.showMessageDialog(
-            this,
-            "Username atau Password Salah"
-    );
-}
+            new FrameMain(pengguna).setVisible(true);
+            dispose();
 
+        } else {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Username atau Password Salah"
+            );
+        }
 
 
     }//GEN-LAST:event_btnLoginActionPerformed
@@ -372,14 +371,14 @@ if (berhasil) {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-    try {
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-    } catch (Exception e) {
-        e.printStackTrace();
-    }
+        try {
+            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-    java.awt.EventQueue.invokeLater(() -> new view.FrameLogin().setVisible(true));
-}
+        java.awt.EventQueue.invokeLater(() -> new view.FrameLogin().setVisible(true));
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnLogin;

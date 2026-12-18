@@ -27,9 +27,9 @@ import config.FormatUang;
  * @author macproi52019
  */
 public class panelTransaksi extends javax.swing.JPanel {
-    
+
     private String idPengguna;
-    
+
     private String noTransaksi;
 
     private DefaultTableModel modelBarang;
@@ -44,19 +44,19 @@ public class panelTransaksi extends javax.swing.JPanel {
      * Creates new form PanelTransaksi
      */
     public panelTransaksi(String idPengguna) {
-    initComponents();
+        initComponents();
 
-    this.idPengguna = idPengguna;
+        this.idPengguna = idPengguna;
 
-    keranjangContent.setLayout(
-            new javax.swing.BoxLayout(keranjangContent, javax.swing.BoxLayout.Y_AXIS)
-    );
+        keranjangContent.setLayout(
+                new javax.swing.BoxLayout(keranjangContent, javax.swing.BoxLayout.Y_AXIS)
+        );
 
-    initTable();
-    loadBarang();
-    eventPencarian();
-    eventPilihBarang();
-}
+        initTable();
+        loadBarang();
+        eventPencarian();
+        eventPilihBarang();
+    }
 
     private void initTable() {
 
@@ -175,17 +175,17 @@ public class panelTransaksi extends javax.swing.JPanel {
 
         String kode = tblBarang.getValueAt(row, 0).toString();
         String nama = tblBarang.getValueAt(row, 1).toString();
-        
-        // Membuat nomor transaksi saat barang pertama ditambahkan
-if (noTransaksi == null) {
-    noTransaksi = "TRX-" +
-            java.util.UUID.randomUUID()
-                    .toString()
-                    .substring(0, 8)
-                    .toUpperCase();
 
-    lblNoTransaksi.setText(noTransaksi);
-}
+        // Membuat nomor transaksi saat barang pertama ditambahkan
+        if (noTransaksi == null) {
+            noTransaksi = "TRX-"
+                    + java.util.UUID.randomUUID()
+                            .toString()
+                            .substring(0, 8)
+                            .toUpperCase();
+
+            lblNoTransaksi.setText(noTransaksi);
+        }
 
         BigDecimal harga = new BigDecimal(
                 tblBarang.getValueAt(row, 4).toString()
@@ -208,18 +208,18 @@ if (noTransaksi == null) {
         card.setAksiJumlah(() -> hitungTotalKeranjang());
 
         card.setAksiHapus(() -> {
-    daftarKeranjang.remove(card);
-    keranjangContent.remove(card);
-    keranjangContent.revalidate();
-    keranjangContent.repaint();
+            daftarKeranjang.remove(card);
+            keranjangContent.remove(card);
+            keranjangContent.revalidate();
+            keranjangContent.repaint();
 
-    if (daftarKeranjang.isEmpty()) {
-        noTransaksi = null;
-        lblNoTransaksi.setText("");
-    }
+            if (daftarKeranjang.isEmpty()) {
+                noTransaksi = null;
+                lblNoTransaksi.setText("");
+            }
 
-    hitungTotalKeranjang();
-});
+            hitungTotalKeranjang();
+        });
 
         // Memasukkan card ke panel keranjang
         daftarKeranjang.add(card);
@@ -596,9 +596,9 @@ if (noTransaksi == null) {
         java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
 
         component.PopupBayar popup
-        = new component.PopupBayar(
-                parent, true, daftarKeranjang, idPengguna, noTransaksi
-        );
+                = new component.PopupBayar(
+                        parent, true, daftarKeranjang, idPengguna, noTransaksi
+                );
 
         popup.setTotalBayar(total);
         popup.setLocationRelativeTo(null);
@@ -614,17 +614,17 @@ if (noTransaksi == null) {
                     + "\nDibayar: " + FormatUang.formatRupiah(popup.getUangDibayar())
                     + "\nKembalian: " + FormatUang.formatRupiah(popup.getKembalian())
             );
-            
+
             daftarKeranjang.clear();
 
-keranjangContent.removeAll();
-keranjangContent.revalidate();
-keranjangContent.repaint();
+            keranjangContent.removeAll();
+            keranjangContent.revalidate();
+            keranjangContent.repaint();
 
-noTransaksi = null;
-lblNoTransaksi.setText("");
+            noTransaksi = null;
+            lblNoTransaksi.setText("");
 
-hitungTotalKeranjang();
+            hitungTotalKeranjang();
         }
 
     }//GEN-LAST:event_btnBayarActionPerformed
